@@ -179,6 +179,12 @@ a {
   color: var(--maybe-text);
 }
 
+.notice-danger {
+  background: var(--wet-bg);
+  border: 1px solid var(--wet-border);
+  color: var(--wet-text);
+}
+
 .refresh-btn {
   width: 40px;
   height: 40px;
@@ -544,6 +550,24 @@ a {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.wmap-border-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wmap-border-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85));
 }
 
 .wmap-city {
@@ -1249,12 +1273,17 @@ const {
   normalizeOpenMeteo,
   normalizeOpenMeteo15m,
   normalizeOpenMeteoSafety,
+  normalizeIconD2Ensemble,
+  computeLiveSkillMultipliers,
   mergeSafetySlots,
   normalizeSpatialGrid,
   normalizeBrightSky,
   normalizeBrightSkyWind,
+  normalizeBrightSkyCurrent,
+  normalizeDwdAlerts,
   normalizeMetNorway,
   parseBuienradarRaintext,
+  computeRadarLeadWeight,
   computeFireworksScoreV5,
   evaluateSafetyAlert,
   getTimeAwareWindow,
@@ -2097,6 +2126,342 @@ const {
     return null;
   }
 
+  function blendGustValue(omVal, stationVal, epsVal) {
+    const om = toFiniteNonNeg(omVal);
+    const st = toFiniteNonNeg(stationVal);
+    const eps = toFiniteNonNeg(epsVal);
+    if (st !== null && om !== null && eps !== null) return Math.round(0.50 * st + 0.30 * om + 0.20 * eps);
+    if (st !== null && om !== null) return Math.round(0.55 * st + 0.45 * om);
+    if (st !== null && eps !== null) return Math.round(0.65 * st + 0.35 * eps);
+    if (om !== null && eps !== null) return Math.round(0.55 * om + 0.45 * eps);
+    if (st !== null) return Math.round(st);
+    if (om !== null) return Math.round(om);
+    if (eps !== null) return Math.round(eps);
+    return null;
+  }
+
+  /**
+   * Normalize DWD ICON-D2 20-member ensemble (2 km) from Open-Meteo Ensemble API
+   * into per-hour median precipitation, wet member fraction (%), P20/P80, and median gusts.
+   */
+  function normalizeIconD2Ensemble(json, slots = CONFIG.slots) {
+    const empty = slots.map(() => ({
+      medianMm: null,
+      wetPct: null,
+      p20Mm: null,
+      p80Mm: null,
+      medianGustKmh: null,
+      memberCount: 0,
+    }));
+
+    const hourly = json && json.hourly;
+    if (!hourly || !Array.isArray(hourly.time)) return empty;
+
+    const precipKeys = Object.keys(hourly).filter(
+      (k) => /^precipitation(?:_member\d+)?$/.test(k) && Array.isArray(hourly[k])
+    );
+    const gustKeys = Object.keys(hourly).filter(
+      (k) => /^wind_gusts_10m(?:_member\d+)?$/.test(k) && Array.isArray(hourly[k])
+    );
+    if (precipKeys.length === 0 && gustKeys.length === 0) return empty;
+
+    const endSlotMap = buildEndSlotMap(slots);
+    const times = hourly.time;
+    for (let i = 0; i < times.length; i++) {
+      const ms = parseTimestampToUtcMs(times[i]);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx === undefined) continue;
+
+      const mmVals = [];
+      let wetCount = 0;
+      for (const k of precipKeys) {
+        const v = toFiniteMm(hourly[k][i]);
+        if (v !== null) {
+          mmVals.push(v);
+          if (v >= DRY_THRESHOLD_MM) wetCount++;
+        }
+      }
+
+      const gustVals = [];
+      for (const k of gustKeys) {
+        const g = toFiniteNonNeg(hourly[k][i]);
+        if (g !== null) gustVals.push(g);
+      }
+
+      empty[slotIdx] = {
+        medianMm: mmVals.length > 0 ? computePercentile(mmVals, 0.5) : null,
+        wetPct: mmVals.length > 0 ? Math.round((wetCount / mmVals.length) * 100) : null,
+        p20Mm: mmVals.length > 0 ? computePercentile(mmVals, 0.2) : null,
+        p80Mm: mmVals.length > 0 ? computePercentile(mmVals, 0.8) : null,
+        medianGustKmh: gustVals.length > 0 ? Math.round(computePercentile(gustVals, 0.5)) : null,
+        memberCount: mmVals.length,
+      };
+    }
+    return empty;
+  }
+
+  /**
+   * Pure 6-hour live calibration against true DWD station observations (Bentheim, Bad at 214 m).
+   * Strictly filters on observation_type in ['historical', 'current', 'synop'] (never MOSMIX forecast).
+   * Calibrates on precipitation MAE when wet/spread >= 0.10 mm/u; otherwise falls back to wind-gust MAE
+   * when spread >= 2.0 km/u. Strictly clamped to [0.65, 1.35].
+   */
+  function computeLiveSkillMultipliers(omJson, bsJson, nowMs = Date.now()) {
+    const neutral = { multipliers: {}, mode: 'none', obsCount: 0 };
+    const hourly = omJson && omJson.hourly;
+    const weather = bsJson && bsJson.weather;
+    const sources = bsJson && bsJson.sources;
+    if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(weather) || !Array.isArray(sources)) {
+      return neutral;
+    }
+
+    const obsSourceIds = new Set();
+    const forecastSourceIds = new Set();
+    for (const src of sources) {
+      if (!src || src.id === undefined || src.id === null) continue;
+      const obsType = String(src.observation_type || '').toLowerCase();
+      if (obsType === 'historical' || obsType === 'current' || obsType === 'synop') {
+        obsSourceIds.add(src.id);
+      } else if (obsType === 'forecast') {
+        forecastSourceIds.add(src.id);
+      }
+    }
+    if (obsSourceIds.size === 0) return neutral;
+
+    const validNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const minTsMs = validNow - 6 * 3600 * 1000;
+
+    const omTimeMap = new Map();
+    for (let i = 0; i < hourly.time.length; i++) {
+      const ms = parseTimestampToUtcMs(hourly.time[i]);
+      if (Number.isFinite(ms)) omTimeMap.set(ms, i);
+    }
+
+    const matchedPrecipObs = [];
+    const matchedGustObs = [];
+    for (const entry of weather) {
+      if (!entry || typeof entry.timestamp !== 'string') continue;
+      if (!obsSourceIds.has(entry.source_id)) continue;
+      const tsMs = parseTimestampToUtcMs(entry.timestamp);
+      if (!Number.isFinite(tsMs) || tsMs > validNow || tsMs < minTsMs) continue;
+      const omIdx = omTimeMap.get(tsMs);
+      if (omIdx === undefined) continue;
+
+      const fb = entry.fallback_source_ids || {};
+      const precipFromForecast = fb.precipitation !== undefined && forecastSourceIds.has(fb.precipitation);
+      const obsMm = precipFromForecast ? null : toFiniteMm(entry.precipitation);
+      if (obsMm !== null) {
+        matchedPrecipObs.push({ omIdx, obsVal: obsMm });
+      }
+
+      const gustFromForecast = fb.wind_gust_speed !== undefined && forecastSourceIds.has(fb.wind_gust_speed);
+      const obsGust = gustFromForecast ? null : toFiniteNonNeg(entry.wind_gust_speed);
+      if (obsGust !== null) {
+        matchedGustObs.push({ omIdx, obsVal: obsGust });
+      }
+    }
+
+    const omModels = CONFIG.models.filter((m) => m.omKey !== null);
+
+    // 1) Try precipitation calibration if >= 3 pure station obs and meaningful wet/spread signal
+    if (matchedPrecipObs.length >= 3) {
+      const modelMaes = [];
+      let maxObsMm = 0;
+      for (const o of matchedPrecipObs) {
+        if (o.obsVal > maxObsMm) maxObsMm = o.obsVal;
+      }
+
+      for (const m of omModels) {
+        const arr = hourly[`precipitation_${m.omKey}`];
+        if (!Array.isArray(arr)) continue;
+        let errSum = 0;
+        let cnt = 0;
+        for (const o of matchedPrecipObs) {
+          const pred = toFiniteMm(arr[o.omIdx]);
+          if (pred !== null) {
+            errSum += Math.abs(pred - o.obsVal);
+            cnt++;
+          }
+        }
+        if (cnt >= 3) {
+          modelMaes.push({ id: m.id, mae: errSum / cnt });
+        }
+      }
+
+      if (modelMaes.length >= 2) {
+        const vals = modelMaes.map((x) => x.mae);
+        const spread = Math.max(...vals) - Math.min(...vals);
+        if (spread >= 0.10 || (maxObsMm >= 0.10 && spread >= 0.05)) {
+          const avgMae = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const multipliers = {};
+          for (const item of modelMaes) {
+            const raw = 1 + ((avgMae - item.mae) / (avgMae + 0.25)) * 0.65;
+            multipliers[item.id] = round2(clamp(raw, 0.65, 1.35));
+          }
+          return { multipliers, mode: 'precip', obsCount: matchedPrecipObs.length };
+        }
+      }
+    }
+
+    // 2) Dry fallback: calibrate on wind gusts if >= 3 pure station obs and model spread >= 2.0 km/h
+    if (matchedGustObs.length >= 3) {
+      const modelMaes = [];
+      for (const m of omModels) {
+        const arr = hourly[`wind_gusts_10m_${m.omKey}`];
+        if (!Array.isArray(arr)) continue;
+        let errSum = 0;
+        let cnt = 0;
+        for (const o of matchedGustObs) {
+          const pred = toFiniteNonNeg(arr[o.omIdx]);
+          if (pred !== null) {
+            errSum += Math.abs(pred - o.obsVal);
+            cnt++;
+          }
+        }
+        if (cnt >= 3) {
+          modelMaes.push({ id: m.id, mae: errSum / cnt });
+        }
+      }
+
+      if (modelMaes.length >= 2) {
+        const vals = modelMaes.map((x) => x.mae);
+        const spread = Math.max(...vals) - Math.min(...vals);
+        if (spread >= 2.0) {
+          const avgMae = vals.reduce((a, b) => a + b, 0) / vals.length;
+          const multipliers = {};
+          for (const item of modelMaes) {
+            const raw = 1 + ((avgMae - item.mae) / (avgMae + 5.0)) * 0.65;
+            multipliers[item.id] = round2(clamp(raw, 0.65, 1.35));
+          }
+          return { multipliers, mode: 'wind_gust', obsCount: matchedGustObs.length };
+        }
+      }
+    }
+
+    return neutral;
+  }
+
+  function normalizeBrightSkyCurrent(json) {
+    const w = json && json.weather;
+    if (!w || typeof w !== 'object') return null;
+    const src = json && Array.isArray(json.sources) ? json.sources[0] : null;
+    const tempC = toFiniteTemp(w.temperature);
+    const gustKmh = toFiniteNonNeg(w.wind_gust_speed_10 ?? w.wind_gust_speed_30 ?? w.wind_gust_speed_60);
+    const windSpeedKmh = toFiniteNonNeg(w.wind_speed_10 ?? w.wind_speed_30 ?? w.wind_speed_60);
+    const precip10Mm = toFiniteMm(w.precipitation_10);
+    if (tempC === null && gustKmh === null && windSpeedKmh === null && precip10Mm === null) {
+      return null;
+    }
+    return {
+      tempC,
+      gustKmh,
+      windSpeedKmh,
+      precip10Mm,
+      stationName: src && typeof src.station_name === 'string' ? src.station_name : 'Bad Bentheim',
+      distanceM: src && Number.isFinite(src.distance) ? src.distance : null,
+      timestampMs: typeof w.timestamp === 'string' ? parseTimestampToUtcMs(w.timestamp) : null,
+    };
+  }
+
+  function formatBerlinClock(utcMs) {
+    if (!Number.isFinite(utcMs)) return '';
+    try {
+      return new Date(utcMs).toLocaleTimeString('nl-NL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: CONFIG.timezone,
+      });
+    } catch {
+      const cet = new Date(utcMs + 3600000);
+      return `${String(cet.getUTCHours()).padStart(2, '0')}:${String(cet.getUTCMinutes()).padStart(2, '0')}`;
+    }
+  }
+
+  function translateDwdEventNl(eventDe, eventEn) {
+    const de = String(eventDe || '').toUpperCase();
+    const en = String(eventEn || '').toLowerCase();
+    if (de.includes('ORKAN') || de.includes('STURMBÖEN') || en.includes('gale') || en.includes('storm')) {
+      return { text: 'stormstoten', isWind: true, isFog: false };
+    }
+    if (de.includes('WINDBÖEN') || en.includes('wind gust')) {
+      return { text: 'windstoten', isWind: true, isFog: false };
+    }
+    if (de.includes('NEBEL') || en.includes('fog')) {
+      return { text: 'dichte mist', isWind: false, isFog: true };
+    }
+    if (de.includes('GLATT') || de.includes('GLÄTTE') || en.includes('black ice') || en.includes('slippery')) {
+      return { text: 'gladheid', isWind: false, isFog: false };
+    }
+    if (de.includes('DAUERREGEN') || de.includes('STARKREGEN') || en.includes('heavy rain')) {
+      return { text: 'zware regen', isWind: false, isFog: false };
+    }
+    if (de.includes('GEWITTER') || en.includes('thunderstorm')) {
+      return { text: 'onweer', isWind: false, isFog: false };
+    }
+    if (de.includes('SCHNEE') || en.includes('snow')) {
+      return { text: 'sneeuwval', isWind: false, isFog: false };
+    }
+    if (de.includes('FROST') || en.includes('frost')) {
+      return { text: 'vorst', isWind: false, isFog: false };
+    }
+    return {
+      text: (eventEn || eventDe || 'weerwaarschuwing').toLowerCase(),
+      isWind: false,
+      isFog: false,
+    };
+  }
+
+  /**
+   * Filter official DWD alerts for Grafschaft Bentheim overlapping 14:00-02:00 CET
+   * and return at most 1 (the highest-severity active alert).
+   */
+  function normalizeDwdAlerts(json, slots = CONFIG.slots, nowMs = Date.now()) {
+    const raw = json && Array.isArray(json.alerts) ? json.alerts : [];
+    if (raw.length === 0 || !Array.isArray(slots) || slots.length === 0) return null;
+
+    const windowStartMs = slots[0].startUtcMs;
+    const windowEndMs = slots[slots.length - 1].endUtcMs;
+    const validNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const severityRank = { extreme: 4, severe: 3, moderate: 2, minor: 1 };
+
+    const matching = [];
+    for (const a of raw) {
+      if (!a || typeof a !== 'object') continue;
+      const onsetMs = parseTimestampToUtcMs(a.onset || a.effective);
+      const expiresMs = parseTimestampToUtcMs(a.expires);
+      if (!Number.isFinite(onsetMs) || !Number.isFinite(expiresMs)) continue;
+      if (expiresMs <= validNow) continue;
+      if (!(onsetMs < windowEndMs && expiresMs > windowStartMs)) continue;
+
+      const sev = String(a.severity || 'minor').toLowerCase();
+      const rank = severityRank[sev] || 1;
+      const translated = translateDwdEventNl(a.event_de, a.event_en);
+      const prefix = rank >= 3 ? 'DWD alarm' : 'DWD waarschuwing';
+      const endClock = formatBerlinClock(expiresMs);
+      const startClock = formatBerlinClock(onsetMs);
+      const message =
+        onsetMs > validNow && onsetMs > windowStartMs
+          ? `${prefix}: ${translated.text} (${startClock}\u2013${endClock})`
+          : `${prefix}: ${translated.text} tot ${endClock}`;
+
+      matching.push({
+        severity: sev,
+        rank,
+        level: rank >= 3 ? 'danger' : 'warning',
+        message,
+        isWind: translated.isWind,
+        isFog: translated.isFog,
+        onsetMs,
+        expiresMs,
+      });
+    }
+
+    if (matching.length === 0) return null;
+    matching.sort((a, b) => b.rank - a.rank || a.onsetMs - b.onsetMs);
+    return matching[0];
+  }
+
   function blendTempValue(omVal, stationVal) {
     const om = toFiniteTemp(omVal);
     const st = toFiniteTemp(stationVal);
@@ -2120,9 +2485,10 @@ const {
     return null;
   }
 
-  function mergeSafetySlots(omSafety, brightSkyWind, slots = CONFIG.slots) {
+  function mergeSafetySlots(omSafety, brightSkyWind, slots = CONFIG.slots, iconD2Ensemble = null) {
     const omArr = Array.isArray(omSafety) ? omSafety : [];
     const bsArr = Array.isArray(brightSkyWind) ? brightSkyWind : [];
+    const epsArr = Array.isArray(iconD2Ensemble) ? iconD2Ensemble : [];
     return slots.map((s, i) => {
       const base = omArr[i] || {
         index: s.index,
@@ -2138,10 +2504,15 @@ const {
         windDirDeg: null,
       };
       const bs = bsArr[i] || null;
+      const eps = epsArr[i] || null;
       const windDirDeg = blendWindDirValue(base.windDirDeg, bs ? bs.windDirDeg : null);
       return {
         ...base,
-        gustKmh: blendWindValue(base.gustKmh, bs ? bs.gustKmh : null),
+        gustKmh: blendGustValue(
+          base.gustKmh,
+          bs ? bs.gustKmh : null,
+          eps && Number.isFinite(eps.medianGustKmh) ? eps.medianGustKmh : null
+        ),
         windSpeedKmh: blendWindValue(base.windSpeedKmh, bs ? bs.windSpeedKmh : null),
         visibilityM: base.visibilityM ?? null,
         cloudCover: base.cloudCover ?? null,
@@ -2229,7 +2600,29 @@ const {
     }
 
     const inWindowPoints = points.filter((p) => p.utcMs >= windowStartMs && p.utcMs <= windowEndMs);
-    return { points: inWindowPoints, allPoints: points, inWindow: inWindowPoints.length > 0 };
+    return { points: inWindowPoints, allPoints: points, inWindow: inWindowPoints.length > 0, fetchedAtMs: nowMs };
+  }
+
+  /**
+   * Time-decaying Buienradar nowcast weight:
+   * - 0..45 min ahead: strong (4.5)
+   * - 45..75 min ahead: medium decay (4.5 -> 2.2)
+   * - 75..120 min ahead: light decay (2.2 -> 0.6)
+   * - >120 min: minimal floor (0.5)
+   */
+  function computeRadarLeadWeight(leadMinutes, useWeights = true) {
+    const m = Number.isFinite(leadMinutes) ? Math.max(0, leadMinutes) : 15;
+    let w;
+    if (m <= 45) {
+      w = 4.5;
+    } else if (m <= 75) {
+      w = lerp(4.5, 2.2, (m - 45) / 30);
+    } else if (m <= 120) {
+      w = lerp(2.2, 0.6, (m - 75) / 45);
+    } else {
+      w = 0.5;
+    }
+    return useWeights ? round2(w) : round2(w / 4.5);
   }
 
   function evaluateSafetyAlert(safetySlots, nowMs = null) {
@@ -2676,11 +3069,22 @@ const {
     mode = 'weighted',
     series15m = null,
     radarData = null,
-    safetySlots = null
+    safetySlots = null,
+    extraOptions = {}
   ) {
     const useWeights = mode !== 'simple';
     const sortedModels = models.slice().sort((a, b) => b.weight - a.weight);
     const duplicateIds = findDuplicateModelIds(sortedModels, modelSeries);
+
+    const iconD2Ensemble =
+      extraOptions && Array.isArray(extraOptions.iconD2Ensemble) ? extraOptions.iconD2Ensemble : null;
+    const rawSkill = extraOptions && extraOptions.skillMultipliers ? extraOptions.skillMultipliers : null;
+    const skillMults =
+      rawSkill && rawSkill.multipliers && typeof rawSkill.multipliers === 'object'
+        ? rawSkill.multipliers
+        : rawSkill && typeof rawSkill === 'object'
+          ? rawSkill
+          : null;
 
     const modelStats = new Map();
     for (const m of sortedModels) {
@@ -2688,12 +3092,16 @@ const {
     }
 
     const radarBySlot = new Map();
+    const radarBaseNowMs =
+      radarData && Number.isFinite(radarData.fetchedAtMs) ? radarData.fetchedAtMs : null;
     if (radarData && radarData.inWindow && Array.isArray(radarData.points)) {
       for (const pt of radarData.points) {
         for (let sIdx = 0; sIdx < slots.length; sIdx++) {
           if (pt.utcMs >= slots[sIdx].startUtcMs && pt.utcMs < slots[sIdx].endUtcMs) {
             if (!radarBySlot.has(sIdx)) radarBySlot.set(sIdx, []);
-            radarBySlot.get(sIdx).push(pt.mmPerHour);
+            const leadMin = radarBaseNowMs !== null ? (pt.utcMs - radarBaseNowMs) / 60000 : 15;
+            const ptW = computeRadarLeadWeight(leadMin, useWeights);
+            radarBySlot.get(sIdx).push({ mmPerHour: pt.mmPerHour, weight: ptW });
             break;
           }
         }
@@ -2711,6 +3119,11 @@ const {
       let probWeightedSum = 0;
       let probWeightSum = 0;
 
+      const epsSlot = iconD2Ensemble ? iconD2Ensemble[idx] : null;
+      const hasEps = Boolean(
+        epsSlot && Number.isFinite(epsSlot.medianMm) && Number.isFinite(epsSlot.memberCount) && epsSlot.memberCount > 0
+      );
+
       const byModel = sortedModels.map((m) => {
         const series = modelSeries && modelSeries[m.id];
         const point = Array.isArray(series) ? series[idx] : null;
@@ -2718,7 +3131,17 @@ const {
         const prob = point ? toFiniteProb(point.prob) : null;
         const isDuplicate = duplicateIds.has(m.id);
 
-        const w = useWeights ? m.weight : 1;
+        // Balance ICON-D2 deterministic (3.5 -> 2.0) when 20-member ICON-D2 EPS (2.5) is present
+        // so KNMI HARMONIE (3.2) and DWD MOSMIX (2.8) remain strongly represented.
+        let baseW = useWeights ? m.weight : 1;
+        if (useWeights && hasEps && m.id === 'icon_d2') {
+          baseW = 2.0;
+        }
+        const mult =
+          useWeights && skillMults && Number.isFinite(Number(skillMults[m.id]))
+            ? clamp(Number(skillMults[m.id]), 0.65, 1.35)
+            : 1.0;
+        const w = useWeights ? round2(baseW * mult) : 1;
         const stat = modelStats.get(m.id);
 
         if (!isDuplicate) {
@@ -2745,10 +3168,30 @@ const {
         return { id: m.id, name: m.name, provider: m.provider, resolution: m.resolution, weight: m.weight, tier: m.tier, mm, prob, isDuplicate };
       });
 
+      if (hasEps) {
+        const epsMult =
+          useWeights && skillMults && Number.isFinite(Number(skillMults.icon_d2))
+            ? clamp(Number(skillMults.icon_d2), 0.65, 1.35)
+            : 1.0;
+        const epsW = useWeights ? round2(2.5 * epsMult) : 1;
+        mmWeightedSum += epsSlot.medianMm * epsW;
+        mmWeightSum += epsW;
+        if (epsSlot.medianMm < DRY_THRESHOLD_MM) {
+          dryWeightSum += epsW;
+        }
+        mmPairs.push({ value: epsSlot.medianMm, weight: epsW });
+      }
+
       const radarSlotVals = radarBySlot.get(idx);
       if (radarSlotVals && radarSlotVals.length > 0) {
-        const radarAvg = radarSlotVals.reduce((a, b) => a + b, 0) / radarSlotVals.length;
-        const radarW = useWeights ? 4.0 : 1;
+        let rWeightedSum = 0;
+        let rWeightTotal = 0;
+        for (const rPt of radarSlotVals) {
+          rWeightedSum += rPt.mmPerHour * rPt.weight;
+          rWeightTotal += rPt.weight;
+        }
+        const radarAvg = rWeightTotal > 0 ? rWeightedSum / rWeightTotal : 0;
+        const radarW = round2(rWeightTotal / radarSlotVals.length);
         mmWeightedSum += radarAvg * radarW;
         mmWeightSum += radarW;
         if (radarAvg < DRY_THRESHOLD_MM) {
@@ -2770,9 +3213,14 @@ const {
       }
 
       const ensembleRainPct = mmWeightSum > 0 ? Math.round((1 - weightedDryFraction) * 100) : null;
+      const epsWetPct = hasEps && Number.isFinite(epsSlot.wetPct) ? epsSlot.wetPct : null;
       let prob = null;
-      if (probWeightSum > 0 && ensembleRainPct !== null) {
+      if (probWeightSum > 0 && ensembleRainPct !== null && epsWetPct !== null) {
+        prob = Math.round(0.40 * (probWeightedSum / probWeightSum) + 0.35 * ensembleRainPct + 0.25 * epsWetPct);
+      } else if (probWeightSum > 0 && ensembleRainPct !== null) {
         prob = Math.round(0.5 * (probWeightedSum / probWeightSum) + 0.5 * ensembleRainPct);
+      } else if (ensembleRainPct !== null && epsWetPct !== null) {
+        prob = Math.round(0.60 * ensembleRainPct + 0.40 * epsWetPct);
       } else if (probWeightSum > 0) {
         prob = Math.round(probWeightedSum / probWeightSum);
       } else if (ensembleRainPct !== null) {
@@ -2878,12 +3326,17 @@ const {
     normalizeOpenMeteo,
     normalizeOpenMeteo15m,
     normalizeOpenMeteoSafety,
+    normalizeIconD2Ensemble,
+    computeLiveSkillMultipliers,
     mergeSafetySlots,
     normalizeSpatialGrid,
     normalizeBrightSky,
     normalizeBrightSkyWind,
+    normalizeBrightSkyCurrent,
+    normalizeDwdAlerts,
     normalizeMetNorway,
     parseBuienradarRaintext,
+    computeRadarLeadWeight,
     computeFireworksScoreV5,
     evaluateSafetyAlert,
     getTimeAwareWindow,
@@ -2901,12 +3354,17 @@ if (typeof globalThis !== 'undefined') {
     normalizeOpenMeteo,
     normalizeOpenMeteo15m,
     normalizeOpenMeteoSafety,
+    normalizeIconD2Ensemble,
+    computeLiveSkillMultipliers,
     mergeSafetySlots,
     normalizeSpatialGrid,
     normalizeBrightSky,
     normalizeBrightSkyWind,
+    normalizeBrightSkyCurrent,
+    normalizeDwdAlerts,
     normalizeMetNorway,
     parseBuienradarRaintext,
+    computeRadarLeadWeight,
     computeFireworksScoreV5,
     evaluateSafetyAlert,
     getTimeAwareWindow,
@@ -2974,16 +3432,23 @@ const WeatherAPI = (() => {
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
         `&hourly=precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility,cloud_cover,temperature_2m` +
         `&models=${OPEN_METEO_MODELS.join(',')}` +
-        `&timezone=Europe%2FBerlin&forecast_days=3`,
+        `&timezone=Europe%2FBerlin&start_date=2026-12-30&end_date=2027-01-01`,
       open_meteo_15m:
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
         `&minutely_15=precipitation` +
         `&models=${OPEN_METEO_15M_MODELS.join(',')}` +
         `&timezone=Europe%2FBerlin&forecast_days=3`,
+      open_meteo_ensemble:
+        `https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}` +
+        `&hourly=precipitation,wind_gusts_10m&models=icon_d2&timezone=Europe%2FBerlin&forecast_days=3`,
       open_meteo_grid: buildGridUrl(lat, lon),
       bright_sky:
         `https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}` +
-        `&date=2026-12-31&last_date=2027-01-02&tz=Europe/Berlin`,
+        `&date=2026-12-30&last_date=2027-01-02&tz=Europe/Berlin`,
+      bright_sky_alerts:
+        `https://api.brightsky.dev/alerts?lat=${lat}&lon=${lon}`,
+      bright_sky_current:
+        `https://api.brightsky.dev/current_weather?lat=${lat}&lon=${lon}`,
       met_no: viaProxy
         ? '/api/metno'
         : `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,
@@ -3053,9 +3518,13 @@ const WeatherAPI = (() => {
       normalizeOpenMeteo,
       normalizeOpenMeteo15m,
       normalizeOpenMeteoSafety,
+      normalizeIconD2Ensemble,
+      computeLiveSkillMultipliers,
       normalizeSpatialGrid,
       normalizeBrightSky,
       normalizeBrightSkyWind,
+      normalizeBrightSkyCurrent,
+      normalizeDwdAlerts,
       mergeSafetySlots,
       normalizeMetNorway,
       parseBuienradarRaintext,
@@ -3073,6 +3542,7 @@ const WeatherAPI = (() => {
         run: async () => {
           const json = await fetchWithTimeout(urls.open_meteo, fetchImpl, timeoutMs, false);
           return {
+            rawJson: json,
             normalized: normalizeOpenMeteo(json, slots),
             safetySlots: normalizeOpenMeteoSafety ? normalizeOpenMeteoSafety(json, slots) : null,
           };
@@ -3094,6 +3564,7 @@ const WeatherAPI = (() => {
         run: async () => {
           const json = await fetchWithTimeout(urls.bright_sky, fetchImpl, timeoutMs, false);
           return {
+            rawJson: json,
             normalized: { dwd_mosmix: normalizeBrightSky(json, slots) },
             brightSkyWind: normalizeBrightSkyWind ? normalizeBrightSkyWind(json, slots) : null,
           };
@@ -3118,6 +3589,48 @@ const WeatherAPI = (() => {
         },
       },
     ];
+
+    if (urls.open_meteo_ensemble && options.includeEnsemble !== false) {
+      sources.push({
+        id: 'open_meteo_ensemble',
+        name: 'ICON-D2 Ensemble (20 leden)',
+        kind: 'ensemble',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.open_meteo_ensemble, fetchImpl, timeoutMs, false);
+          return {
+            iconD2Ensemble: normalizeIconD2Ensemble ? normalizeIconD2Ensemble(json, slots) : null,
+          };
+        },
+      });
+    }
+
+    if (urls.bright_sky_alerts && options.includeAlerts !== false) {
+      sources.push({
+        id: 'bright_sky_alerts',
+        name: 'DWD Waarschuwingen',
+        kind: 'alerts',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.bright_sky_alerts, fetchImpl, Math.min(timeoutMs, 5000), false);
+          return {
+            dwdAlert: normalizeDwdAlerts ? normalizeDwdAlerts(json, slots, nowMs) : null,
+          };
+        },
+      });
+    }
+
+    if (urls.bright_sky_current && options.includeCurrent !== false) {
+      sources.push({
+        id: 'bright_sky_current',
+        name: 'DWD Station Live (214m)',
+        kind: 'current',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.bright_sky_current, fetchImpl, Math.min(timeoutMs, 5000), false);
+          return {
+            currentObs: normalizeBrightSkyCurrent ? normalizeBrightSkyCurrent(json) : null,
+          };
+        },
+      });
+    }
 
     if (urls.open_meteo_grid && options.includeGrid !== false) {
       sources.push({
@@ -3173,7 +3686,12 @@ const WeatherAPI = (() => {
     const modelSeries = {};
     let series15m = null;
     let omSafetySlots = null;
+    let omRawJson = null;
     let brightSkyWind = null;
+    let bsRawJson = null;
+    let iconD2Ensemble = null;
+    let dwdAlert = null;
+    let currentObs = null;
     let radarData = null;
     let spatialGrid = null;
     let rainviewer = null;
@@ -3194,6 +3712,18 @@ const WeatherAPI = (() => {
             if (validPoints > maxPoints) maxPoints = validPoints;
           }
           sourceStatus.push({ id: source.id, name: source.name, ok: true, modelCount: activeCount, pointCount: maxPoints });
+        } else if (source.kind === 'ensemble') {
+          iconD2Ensemble = val.iconD2Ensemble || null;
+          const validSlots = Array.isArray(iconD2Ensemble)
+            ? iconD2Ensemble.filter((s) => s && s.memberCount > 0).length
+            : 0;
+          sourceStatus.push({ id: source.id, name: source.name, ok: validSlots > 0, modelCount: validSlots > 0 ? 1 : 0 });
+        } else if (source.kind === 'alerts') {
+          dwdAlert = val.dwdAlert || null;
+          sourceStatus.push({ id: source.id, name: source.name, ok: true, modelCount: dwdAlert ? 1 : 0 });
+        } else if (source.kind === 'current') {
+          currentObs = val.currentObs || null;
+          sourceStatus.push({ id: source.id, name: source.name, ok: Boolean(currentObs), modelCount: currentObs ? 1 : 0 });
         } else if (source.kind === 'grid') {
           spatialGrid = val.spatialGrid || null;
           sourceStatus.push({ id: source.id, name: source.name, ok: Boolean(spatialGrid), modelCount: spatialGrid ? 1 : 0 });
@@ -3211,11 +3741,13 @@ const WeatherAPI = (() => {
           });
         } else {
           const normalized = val.normalized || {};
-          if (source.kind === 'hourly_om' && val.safetySlots) {
-            omSafetySlots = val.safetySlots;
+          if (source.kind === 'hourly_om') {
+            if (val.safetySlots) omSafetySlots = val.safetySlots;
+            if (val.rawJson) omRawJson = val.rawJson;
           }
-          if (source.id === 'bright_sky' && val.brightSkyWind) {
-            brightSkyWind = val.brightSkyWind;
+          if (source.id === 'bright_sky') {
+            if (val.brightSkyWind) brightSkyWind = val.brightSkyWind;
+            if (val.rawJson) bsRawJson = val.rawJson;
           }
           let activeCount = 0;
           for (const [modelId, series] of Object.entries(normalized)) {
@@ -3238,9 +3770,14 @@ const WeatherAPI = (() => {
       }
     });
 
+    const skillMultipliers =
+      omRawJson && bsRawJson && typeof computeLiveSkillMultipliers === 'function'
+        ? computeLiveSkillMultipliers(omRawJson, bsRawJson, nowMs)
+        : { multipliers: {}, mode: 'none', obsCount: 0 };
+
     let safetySlots = omSafetySlots;
-    if ((omSafetySlots || brightSkyWind) && typeof mergeSafetySlots === 'function') {
-      safetySlots = mergeSafetySlots(omSafetySlots, brightSkyWind, slots);
+    if ((omSafetySlots || brightSkyWind || iconD2Ensemble) && typeof mergeSafetySlots === 'function') {
+      safetySlots = mergeSafetySlots(omSafetySlots, brightSkyWind, slots, iconD2Ensemble);
     }
 
     return {
@@ -3250,6 +3787,10 @@ const WeatherAPI = (() => {
       radarData,
       spatialGrid,
       rainviewer,
+      iconD2Ensemble,
+      skillMultipliers,
+      dwdAlert,
+      currentObs,
       sourceStatus,
       fetchedAt: new Date(nowMs),
     };
@@ -3283,6 +3824,23 @@ if (typeof globalThis !== 'undefined') {
     { name: 'Enschede', lat: 52.221, lon: 6.893 },
     { name: 'Gronau', lat: 52.212, lon: 7.041 },
     { name: 'Rheine', lat: 52.28, lon: 7.441 },
+  ];
+
+  // Simplified OpenStreetMap NL-DE national border (admin_level=2) covering full zoom-9 viewport + margin
+  const NL_DE_BORDER = [
+    [52.6554, 7.056], [52.6434, 7.0557], [52.6327, 7.0417], [52.6463, 6.976], [52.6379, 6.9389],
+    [52.6399, 6.919], [52.6514, 6.8968], [52.6477, 6.8189], [52.6528, 6.7898], [52.6453, 6.7418],
+    [52.6279, 6.71], [52.6149, 6.7273], [52.5886, 6.7188], [52.5616, 6.7667], [52.5633, 6.726],
+    [52.5485, 6.7163], [52.5533, 6.6809], [52.521, 6.7053], [52.4863, 6.6975], [52.4641, 6.7527],
+    [52.4597, 6.8543], [52.4499, 6.8525], [52.4354, 6.9417], [52.4436, 6.9618], [52.4657, 6.9775],
+    [52.4698, 6.9876], [52.4291, 7.0108], [52.4035, 7.035], [52.3994, 7.0587], [52.3668, 7.0728],
+    [52.3519, 7.0723], [52.338, 7.0562], [52.3152, 7.0474], [52.3124, 7.0387], [52.292, 7.0265],
+    [52.2736, 7.0286], [52.2561, 7.0424], [52.2412, 7.0658], [52.2347, 7.0613], [52.2257, 7.0264],
+    [52.2253, 6.9853], [52.1811, 6.9512], [52.176, 6.9081], [52.156, 6.8805], [52.1303, 6.8735],
+    [52.1205, 6.8555], [52.1188, 6.7606], [52.0952, 6.7553], [52.0931, 6.7445], [52.0855, 6.7511],
+    [52.0819, 6.7476], [52.0746, 6.7355], [52.0698, 6.6947], [52.0555, 6.6868], [52.0399, 6.6879],
+    [52.0401, 6.7141], [52.0284, 6.753], [51.9981, 6.8114], [51.995, 6.8078], [51.9935, 6.8266],
+    [51.9862, 6.8304], [51.9641, 6.8285], [51.9587, 6.7989], [51.9297, 6.7889], [51.9131, 6.7546],
   ];
 
   const COMPASS_FULL_NL = {
@@ -3510,6 +4068,7 @@ if (typeof globalThis !== 'undefined') {
         <div class="wmap-tiles" data-wmap-tiles aria-hidden="true"></div>
         <div class="wmap-rv-tiles" data-wmap-rv-tiles aria-hidden="true"></div>
         <canvas class="wmap-canvas" data-wmap-canvas width="360" height="210"></canvas>
+        <svg class="wmap-border-svg" data-wmap-border aria-hidden="true"></svg>
         <div class="wmap-vignette" aria-hidden="true"></div>
         <div class="wmap-cities" data-wmap-cities aria-hidden="true"></div>
         <div class="wmap-pin" aria-label="Landal Bad Bentheim">
@@ -3533,6 +4092,7 @@ if (typeof globalThis !== 'undefined') {
     const tilesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-tiles]') : null;
     const rvTilesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-rv-tiles]') : null;
     const canvasEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-canvas]') : null;
+    const borderEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-border]') : null;
     const citiesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-cities]') : null;
     const windPillEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-wind]') : null;
     const windArrowEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-wind-arrow]') : null;
@@ -3595,6 +4155,17 @@ if (typeof globalThis !== 'undefined') {
             }
           });
         }
+      }
+
+      if (borderEl) {
+        const pts = NL_DE_BORDER.map(([lat, lon]) => {
+          const p = latLonToWorldPx(lat, lon, ZOOM);
+          return `${(p.x - topLeftX).toFixed(1)},${(p.y - topLeftY).toFixed(1)}`;
+        }).join(' ');
+        if (typeof borderEl.setAttribute === 'function') {
+          borderEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+        borderEl.innerHTML = `<polyline class="wmap-border-line" points="${pts}" />`;
       }
 
       if (citiesEl) {
@@ -4655,7 +5226,7 @@ if (typeof globalThis !== 'undefined') {
 (() => {
   'use strict';
 
-  const CACHE_KEY = 'bad_bentheim_weer_v6';
+  const CACHE_KEY = 'bad_bentheim_weer_v7';
   const TIMEZONE = 'Europe/Berlin';
   const NYE_DAY_START_MS = Date.parse('2026-12-31T00:00:00+01:00');
   const NYE_MIDNIGHT_MS = Date.parse('2027-01-01T00:00:00+01:00');
@@ -4676,6 +5247,10 @@ if (typeof globalThis !== 'undefined') {
     radarData: null,
     spatialGrid: null,
     rainviewer: null,
+    iconD2Ensemble: null,
+    skillMultipliers: null,
+    dwdAlert: null,
+    currentObs: null,
     report: null,
     fromCache: false,
     fatalError: false,
@@ -4764,6 +5339,10 @@ if (typeof globalThis !== 'undefined') {
         safetySlots: payload.safetySlots,
         radarData: payload.radarData,
         spatialGrid: payload.spatialGrid || null,
+        iconD2Ensemble: payload.iconD2Ensemble || null,
+        skillMultipliers: payload.skillMultipliers || null,
+        dwdAlert: payload.dwdAlert || null,
+        currentObs: payload.currentObs || null,
         fetchedAt:
           payload.fetchedAt instanceof Date
             ? payload.fetchedAt.toISOString()
@@ -4789,6 +5368,10 @@ if (typeof globalThis !== 'undefined') {
         radarData: parsed.radarData || null,
         spatialGrid: parsed.spatialGrid || null,
         rainviewer: null,
+        iconD2Ensemble: parsed.iconD2Ensemble || null,
+        skillMultipliers: parsed.skillMultipliers || null,
+        dwdAlert: parsed.dwdAlert || null,
+        currentObs: parsed.currentObs || null,
         fetchedAt: parsed.fetchedAt ? new Date(parsed.fetchedAt) : new Date(),
       };
     } catch {
@@ -4929,8 +5512,20 @@ if (typeof globalThis !== 'undefined') {
     );
   }
 
-  function pickHeaderTemp(timeInfo) {
-    const allSlots = Array.isArray(state.report && state.report.slots) ? state.report.slots : [];
+  function pickHeaderTemp(timeInfo, currentObsOverride = state.currentObs, reportOverride = state.report) {
+    const nowMs = timeInfo && Number.isFinite(timeInfo.nowMs) ? timeInfo.nowMs : Date.now();
+    // On Dec 31 (NYE day through 02:00), prefer live measured DWD station temperature (214 m away)
+    if (
+      nowMs >= NYE_DAY_START_MS &&
+      nowMs <= NYE_END_MS &&
+      currentObsOverride &&
+      Number.isFinite(currentObsOverride.tempC)
+    ) {
+      const liveRounded = Math.round(currentObsOverride.tempC);
+      return liveRounded === 0 ? 0 : liveRounded;
+    }
+
+    const allSlots = Array.isArray(reportOverride && reportOverride.slots) ? reportOverride.slots : [];
     const relevantSlots =
       timeInfo && Array.isArray(timeInfo.remainingSlots) && timeInfo.remainingSlots.length > 0
         ? timeInfo.remainingSlots
@@ -4974,15 +5569,40 @@ if (typeof globalThis !== 'undefined') {
     `;
   }
 
-  function renderNotices(nowMs) {
+  function renderNotices(nowMs, overrides = null) {
     const parts = [];
-    if (state.fromCache && state.rawData && state.rawData.fetchedAt) {
-      parts.push(`<div class="notice-bar notice-offline" role="status">Offline \u00b7 data van ${escapeHtml(formatClock(state.rawData.fetchedAt))}</div>`);
+    const fromCache = overrides ? Boolean(overrides.fromCache) : state.fromCache;
+    const rawData = overrides ? overrides.rawData : state.rawData;
+    const dwdAlert = overrides ? overrides.dwdAlert : state.dwdAlert;
+    const safetySlots = overrides ? overrides.safetySlots : state.safetySlots;
+    const validNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+
+    if (fromCache && rawData && rawData.fetchedAt) {
+      parts.push(`<div class="notice-bar notice-offline" role="status">Offline \u00b7 data van ${escapeHtml(formatClock(rawData.fetchedAt))}</div>`);
     }
-    if (state.safetySlots && globalThis.WeatherEngine && typeof globalThis.WeatherEngine.evaluateSafetyAlert === 'function') {
-      const safetyMsg = globalThis.WeatherEngine.evaluateSafetyAlert(state.safetySlots, nowMs);
+
+    const activeDwdAlert =
+      dwdAlert &&
+      typeof dwdAlert.message === 'string' &&
+      (!Number.isFinite(dwdAlert.expiresMs) || dwdAlert.expiresMs > validNow)
+        ? dwdAlert
+        : null;
+
+    if (activeDwdAlert) {
+      const cls = activeDwdAlert.level === 'danger' ? 'notice-danger' : 'notice-safety';
+      parts.push(`<div class="notice-bar ${cls}" role="status">${escapeHtml(activeDwdAlert.message)}</div>`);
+    }
+
+    if (safetySlots && globalThis.WeatherEngine && typeof globalThis.WeatherEngine.evaluateSafetyAlert === 'function') {
+      const safetyMsg = globalThis.WeatherEngine.evaluateSafetyAlert(safetySlots, validNow);
       if (safetyMsg) {
-        parts.push(`<div class="notice-bar notice-safety" role="status">${escapeHtml(safetyMsg)}</div>`);
+        const msgHasWind = /windstoten/i.test(safetyMsg);
+        const msgHasFog = /dichte mist/i.test(safetyMsg);
+        const dupWind = Boolean(activeDwdAlert && activeDwdAlert.isWind && msgHasWind && !msgHasFog);
+        const dupFog = Boolean(activeDwdAlert && activeDwdAlert.isFog && msgHasFog && !msgHasWind);
+        if (!dupWind && !dupFog) {
+          parts.push(`<div class="notice-bar notice-safety" role="status">${escapeHtml(safetyMsg)}</div>`);
+        }
       }
     }
     return parts.join('');
@@ -5312,7 +5932,11 @@ if (typeof globalThis !== 'undefined') {
       'weighted',
       state.series15m,
       state.radarData,
-      state.safetySlots
+      state.safetySlots,
+      {
+        iconD2Ensemble: state.iconD2Ensemble,
+        skillMultipliers: state.skillMultipliers,
+      }
     );
   }
 
@@ -5323,6 +5947,10 @@ if (typeof globalThis !== 'undefined') {
     state.radarData = data && data.radarData ? data.radarData : null;
     state.spatialGrid = data && data.spatialGrid ? data.spatialGrid : null;
     state.rainviewer = data && data.rainviewer ? data.rainviewer : null;
+    state.iconD2Ensemble = data && data.iconD2Ensemble ? data.iconD2Ensemble : null;
+    state.skillMultipliers = data && data.skillMultipliers ? data.skillMultipliers : null;
+    state.dwdAlert = data && data.dwdAlert ? data.dwdAlert : null;
+    state.currentObs = data && data.currentObs ? data.currentObs : null;
     state.fromCache = Boolean(fromCache);
     recomputeReport();
   }
@@ -5366,7 +5994,11 @@ if (typeof globalThis !== 'undefined') {
         'weighted',
         data.series15m,
         data.radarData,
-        data.safetySlots
+        data.safetySlots,
+        {
+          iconD2Ensemble: data.iconD2Ensemble,
+          skillMultipliers: data.skillMultipliers,
+        }
       );
 
       if (testReport.activeModels > 0) {
@@ -5465,7 +6097,7 @@ if (typeof globalThis !== 'undefined') {
   }
 
   if (typeof globalThis !== 'undefined') {
-    globalThis.WeatherUI = { formatHeaderSubtitle, buildVerdict };
+    globalThis.WeatherUI = { formatHeaderSubtitle, buildVerdict, pickHeaderTemp, renderNotices };
   }
 
   if (document.readyState === 'loading') {
