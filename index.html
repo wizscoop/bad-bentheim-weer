@@ -1,0 +1,5480 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bad Bentheim">
+  <meta name="description" content="Simpele regenverwachting voor Bad Bentheim op 31 december 14:00 – 02:00.">
+  <title>Bad Bentheim · 31 dec</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cg stroke='%23fbbf24' stroke-width='2.6' stroke-linecap='round'%3E%3Cline x1='24' y1='10' x2='24' y2='18'/%3E%3Cline x1='24' y1='30' x2='24' y2='38'/%3E%3Cline x1='10' y1='24' x2='18' y2='24'/%3E%3Cline x1='30' y1='24' x2='38' y2='24'/%3E%3Cline x1='14.1' y1='14.1' x2='19.8' y2='19.8'/%3E%3Cline x1='28.2' y1='28.2' x2='33.9' y2='33.9'/%3E%3Cline x1='33.9' y1='14.1' x2='28.2' y2='19.8'/%3E%3Cline x1='19.8' y1='28.2' x2='14.1' y2='33.9'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23fef08a'/%3E%3Cpath d='M45 28c0 0-9 11.2-9 17.2a9 9 0 0 0 18 0C54 39.2 45 28 45 28z' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADtElEQVR42u3dO47TUBSAYfeu2AEFi2CN7AmxJUokJEAUIIoZi0x8zz2Pr/jLOLL9TSZy7uM4373/KXXpcBEEtAS0BLQEtICWgJaAloCWgBbQEtAS0BLQEtACWgJaAloCWgJaQEtAS0BLQEtAX/X9y4e/uR5At8EMNdDtMEMNNNACGmgBDbSABhpooCEBGmgBDbSABlpAAw1097EVu0D7wxkEOhJYNGj/DYaBvgK24sZneS+oh4K++8ZneB+gh4O+8+bvfg+gB3+HXgFg5/FhBvp2CLuODfTgx3YrMew4LsxDf1iJQBF9TJiH/1K4Gkfk8WAGejmSqGPBDHQIlojjwAx0GJrVx4AZ6FA8K18PM9DhiFa9Fmagt6Be8TqYgd6G+u7XwAz09rESqz6dIQM6BWqYgR4zjhpmoFvNdoEZ6HbzEWEGOu2s8R9fP72aWdtAl+kK8iOwBXQpzFAD3Q4z1EC3www10ECrL+hHxj882yrMV6h3n58CQUfe7Ndu+krQGc5PQaB33OyXbvoq0FnOT0ADDTTQQPsO7Ts0zJ5yeMoBs+fQnkMDDTTQQBvLIaCNthPQxkMLaDNWgDancNCcwo+fvwFt1nefWd9AW5ejzbocvzH/CWgrJ5X/NQ9oa9u1Qf0v5o6orT46bPVRoJtjPgetD/0S5m6oreA/aAV/oAdgPofssXKFuRNqu2AN2QUL6CGYzwH7FP4P5i6o7SQ7YCdZoAdhPpvv9f0I5g6oj+mYV4DOhBroYZhXgc6A+i2Yq6M+pmNeCXo3aqCbjc/IAHrXuI9nMFdGfUzHHAF6xzkBPXBccyToyPO6A3NV1CVBR75fxXMDeui8wB2gV5/bnZgroi7z2G7Xf4Rq5we0qe9tFkVcgbkaaqCBBhroWZgroQa6AegIzFVQAw000EDPxFwBNdCFQe/AnB010EVB78ScGTXQBUFnwJwVNdDFQGfCnBE10G9c2w7mnKiB3jB2pBvmTKiB9ksg0II5K2qggQZaMGdFDTTQQAvmrKiBBhpowZwVNdBAAy2ggRbQQAMNNNBAAy2ggRbM6VADDbVPaAENtIAGGmiggQYaaAENtIAGWsZDAw000EBDbU6hgAZaUFuXQ0ADDTXMQAMNtKC2PrTGos50fYCG2h4rgtouWGqFOus1ARpsWyNrHuwq1wBosFtABhrsVpCBhr3leQEtoCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQEtAS8/2C8KgAZUUAyIiAAAAAElFTkSuQmCC">
+  <style>
+/* ==========================================================================
+   Bad Bentheim Vuurwerkweer — Ultra-Minimal Dark Weather UI (v6.1)
+   Airy, high-contrast, mobile-first (540px centered), zero visual clutter
+   ========================================================================== */
+
+:root {
+  --bg: #0b1120;
+  --card: #131c31;
+  --card-border: rgba(255, 255, 255, 0.07);
+  --card-border-hover: rgba(255, 255, 255, 0.15);
+
+  --text: #f8fafc;
+  --text-soft: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --dry: #10b981;
+  --dry-text: #6ee7b7;
+  --dry-bg: rgba(16, 185, 129, 0.14);
+  --dry-border: rgba(16, 185, 129, 0.32);
+
+  --maybe: #f59e0b;
+  --maybe-text: #fcd34d;
+  --maybe-bg: rgba(245, 158, 11, 0.14);
+  --maybe-border: rgba(245, 158, 11, 0.34);
+
+  --wet: #f43f5e;
+  --wet-text: #fda4af;
+  --wet-bg: rgba(244, 63, 94, 0.15);
+  --wet-border: rgba(244, 63, 94, 0.36);
+
+  --rain: #38bdf8;
+  --gold: #fbbf24;
+
+  --radius: 20px;
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rain);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Centered Mobile-App Shell (540px max on both phone & desktop)
+   ========================================================================== */
+
+#app {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 18px 16px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   1. Minimal Header
+   ========================================================================== */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px;
+}
+
+.top-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.top-sub {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.top-temp {
+  font-size: 0.95rem;
+  font-weight: 750;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.top-updated {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.notice-bar {
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.notice-offline {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-soft);
+}
+
+.notice-safety {
+  background: var(--maybe-bg);
+  border: 1px solid var(--maybe-border);
+  color: var(--maybe-text);
+}
+
+.refresh-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: #1a2642;
+  border-color: var(--card-border-hover);
+  color: var(--text);
+}
+
+.refresh-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.refresh-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.refresh-btn.is-loading .refresh-icon,
+.refresh-icon.is-loading {
+  animation: spin 0.85s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   2. Hero Verdict Card
+   ========================================================================== */
+
+.verdict-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.verdict-card.verdict-dry {
+  border-color: var(--dry-border);
+  background:
+    radial-gradient(ellipse 80% 90% at 0% 0%, rgba(16, 185, 129, 0.16), transparent 65%),
+    var(--card);
+}
+
+.verdict-card.verdict-maybe {
+  border-color: var(--maybe-border);
+  background:
+    radial-gradient(ellipse 80% 90% at 0% 0%, rgba(245, 158, 11, 0.16), transparent 65%),
+    var(--card);
+}
+
+.verdict-card.verdict-wet {
+  border-color: var(--wet-border);
+  background:
+    radial-gradient(ellipse 80% 90% at 0% 0%, rgba(244, 63, 94, 0.18), transparent 65%),
+    var(--card);
+}
+
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-soft);
+}
+
+.verdict-dry .verdict-badge {
+  background: var(--dry-bg);
+  color: var(--dry-text);
+}
+
+.verdict-maybe .verdict-badge {
+  background: var(--maybe-bg);
+  color: var(--maybe-text);
+}
+
+.verdict-wet .verdict-badge {
+  background: var(--wet-bg);
+  color: var(--wet-text);
+}
+
+.verdict-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.verdict-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hero-score {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 17, 32, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-score-num {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hero-score-max {
+  font-size: 0.78rem;
+  font-weight: 650;
+  opacity: 0.72;
+}
+
+.score-good {
+  color: var(--dry-text);
+  background: var(--dry-bg);
+  border-color: var(--dry-border);
+}
+
+.score-fair {
+  color: var(--maybe-text);
+  background: var(--maybe-bg);
+  border-color: var(--maybe-border);
+}
+
+.score-poor {
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(249, 115, 22, 0.36);
+}
+
+.score-bad {
+  color: var(--wet-text);
+  background: var(--wet-bg);
+  border-color: var(--wet-border);
+}
+
+.verdict-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 7vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.verdict-line {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.verdict-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.best-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.consensus-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   3. Buienradar Graph Card
+   ========================================================================== */
+
+.graph-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radar-combo-card {
+  padding: 14px 16px 16px;
+  gap: 10px;
+}
+
+.graph-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 2px 0;
+}
+
+.wmap-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wmap-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wmap-play-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--rain);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.wmap-play-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.wmap-play-btn:active {
+  transform: scale(0.94);
+}
+
+.wmap-readout {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wmap-source-tag {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wmap-source-tag.is-live {
+  color: var(--dry-text);
+  background: var(--dry-bg);
+}
+
+.wmap-stage {
+  position: relative;
+  width: 100%;
+  height: 224px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #152238 0%, #090f1d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wmap-tiles,
+.wmap-rv-tiles,
+.wmap-cities {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wmap-tile {
+  position: absolute;
+  display: block;
+  user-select: none;
+  filter: brightness(0.56) contrast(1.12) saturate(0.84);
+}
+
+.wmap-tile.is-osm-dark {
+  filter: invert(94%) hue-rotate(180deg) brightness(80%) contrast(95%) saturate(55%);
+}
+
+.wmap-rv-tile {
+  filter: none;
+  opacity: 0.78;
+}
+
+.wmap-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 32px rgba(7, 11, 20, 0.8);
+  background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 58%, rgba(7, 11, 20, 0.45) 100%);
+}
+
+.wmap-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wmap-city {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.67rem;
+  font-weight: 650;
+  color: rgba(241, 245, 249, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.wmap-city-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(248, 250, 252, 0.85);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.95);
+  flex-shrink: 0;
+}
+
+.wmap-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.wmap-pin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #0b1120;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28), 0 0 12px rgba(251, 191, 36, 0.65);
+}
+
+.wmap-pin-label {
+  font-size: 0.68rem;
+  font-weight: 750;
+  color: #fef08a;
+  background: rgba(11, 17, 32, 0.76);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wmap-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(11, 17, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+
+.wmap-leg-cloud {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wmap-leg-cloud::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(203, 213, 225, 0.55);
+}
+
+.wmap-leg-grad {
+  width: 30px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #2563eb 45%, #a855f7 80%, #ec4899 100%);
+}
+
+.wmap-wind-pill {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(11, 17, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.wmap-wind-pill[hidden] {
+  display: none;
+}
+
+.wmap-wind-arrow {
+  width: 12px;
+  height: 12px;
+  display: block;
+  color: var(--rain);
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.graph-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.graph-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--text-soft);
+  letter-spacing: -0.01em;
+}
+
+.graph-readout {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.6em;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.readout-time {
+  font-weight: 750;
+  color: var(--text);
+}
+
+.readout-sep {
+  color: var(--text-dim);
+}
+
+.readout-score {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.br-wrap {
+  position: relative;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.br-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.br-grid {
+  stroke: rgba(148, 163, 184, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.br-ylabel {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+}
+
+.br-xlabel {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+
+.br-midnight-line {
+  stroke: rgba(251, 191, 36, 0.5);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.br-midnight-tag {
+  fill: var(--gold);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.br-now-line {
+  stroke: rgba(248, 250, 252, 0.55);
+  stroke-width: 1.25;
+}
+
+.br-now-tag {
+  fill: var(--text-soft);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.br-radar-line {
+  fill: none;
+  stroke: #34d399;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.br-area {
+  fill: rgba(56, 189, 248, 0.22);
+  pointer-events: none;
+}
+
+.br-line {
+  fill: none;
+  stroke: var(--rain);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+  pointer-events: none;
+}
+
+.br-dot {
+  fill: var(--text);
+  stroke: var(--rain);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.br-crosshair {
+  stroke: rgba(248, 250, 252, 0.35);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.br-score-strip {
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.br-pill {
+  pointer-events: none;
+}
+
+.br-pill-bg {
+  fill: rgba(11, 17, 32, 0.92);
+  stroke-width: 1.25;
+}
+
+.br-pill-text {
+  font-size: 10.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+
+.br-hit {
+  fill: transparent;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+/* ==========================================================================
+   4. Per-Hour 1-Line Rows
+   ========================================================================== */
+
+.hours-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 8px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hour-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hour-item:last-child {
+  border-bottom: none;
+}
+
+.hour-row {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 70px 1fr 40px auto 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 4px;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.hour-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-row.is-past {
+  opacity: 0.44;
+}
+
+.hour-row.is-midnight {
+  background: rgba(251, 191, 36, 0.09);
+  margin: 2px -10px;
+  width: calc(100% + 20px);
+  padding: 13px 14px;
+  border-radius: 12px;
+}
+
+.hour-detail {
+  padding: 0 4px 11px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-time {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hour-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-soft);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.dot-dry,
+.dot-maybe,
+.dot-wet {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.dot-dry {
+  background: var(--dry);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+}
+
+.dot-maybe {
+  background: var(--maybe);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+.dot-wet {
+  background: var(--wet);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+}
+
+.hour-mm {
+  font-weight: 650;
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hour-prob {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   5. Collapsed Details Drawer (14-model table, hidden by default)
+   ========================================================================== */
+
+.details-drawer {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.details-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 20px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  user-select: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.details-summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-top: -3px;
+}
+
+.details-drawer[open] .details-summary::after {
+  transform: rotate(-135deg);
+  margin-top: 3px;
+}
+
+.details-summary:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.details-content {
+  padding: 0 14px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mini-matrix {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 12px;
+}
+
+.mini-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-table th,
+.mini-table td {
+  padding: 6px 5px;
+  text-align: center;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.mini-table th {
+  font-weight: 650;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.mini-table th:first-child,
+.mini-table td:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  padding-left: 6px;
+  padding-right: 10px;
+  background: var(--card);
+  color: var(--text-soft);
+  font-weight: 600;
+  z-index: 1;
+}
+
+.cell-dry {
+  background: var(--dry-bg);
+  color: var(--dry-text);
+  font-weight: 600;
+}
+
+.cell-maybe {
+  background: var(--maybe-bg);
+  color: var(--maybe-text);
+  font-weight: 600;
+}
+
+.cell-wet {
+  background: var(--wet-bg);
+  color: var(--wet-text);
+  font-weight: 600;
+}
+
+.cell-na {
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-dim);
+}
+
+/* ==========================================================================
+   6. Simple Footer, Skeleton & Error States
+   ========================================================================== */
+
+.radar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.radar-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.radar-link:hover {
+  background: #1a2642;
+  border-color: var(--card-border-hover);
+  color: var(--text);
+}
+
+.status-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton-box {
+  min-height: 128px;
+  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  background: linear-gradient(90deg, #131c31 25%, #1c2944 50%, #131c31 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.error-box {
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid var(--wet-border);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--wet-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.retry-btn {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border-hover);
+  background: #1e293b;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.retry-btn:hover {
+  background: #27354c;
+}
+
+.retry-btn:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   Small Phone Polish & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 390px) {
+  .top-updated-prefix {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  #app {
+    padding: 14px 12px 36px;
+  }
+
+  .verdict-card {
+    padding: 20px 18px;
+  }
+
+  .hours-card {
+    padding: 6px 14px;
+  }
+
+  .hour-row {
+    grid-template-columns: 62px 1fr 36px auto 34px;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+
+  .hour-row.is-midnight {
+    margin: 2px -8px;
+    padding: 12px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn.is-loading .refresh-icon,
+  .refresh-icon.is-loading,
+  .skeleton-box {
+    animation: none;
+  }
+
+  .wmap-wind-arrow {
+    transition: none;
+  }
+}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>
+    <div style="max-width:480px;margin:48px auto;padding:24px;border-radius:20px;background:#131c31;color:#f8fafc;font-family:system-ui,sans-serif;border:1px solid rgba(255,255,255,0.08);">
+      <h1 style="margin:0 0 8px;font-size:1.2rem;">JavaScript vereist</h1>
+      <p style="margin:0;color:#cbd5e1;line-height:1.5;">Zet JavaScript aan om het weer voor Bad Bentheim te bekijken.</p>
+    </div>
+  </noscript>
+  <script>
+// === src/weather-engine.js ===
+(() => {
+'use strict';
+const {
+  CONFIG,
+  buildGridCoordinates,
+  degreesToDutchCompass,
+  computeCircularMeanDeg,
+  normalizeOpenMeteo,
+  normalizeOpenMeteo15m,
+  normalizeOpenMeteoSafety,
+  mergeSafetySlots,
+  normalizeSpatialGrid,
+  normalizeBrightSky,
+  normalizeBrightSkyWind,
+  normalizeMetNorway,
+  parseBuienradarRaintext,
+  computeFireworksScoreV5,
+  evaluateSafetyAlert,
+  getTimeAwareWindow,
+  describeRainIntensity,
+  computeConsensus,
+} = (() => {
+  const DRY_THRESHOLD_MM = 0.15;
+  const WET_THRESHOLD_MM = 0.6;
+  const OUTLIER_DRY_RATIO = 0.65;
+  const WIND_GUST_WARN_KMH = 50;
+  const VISIBILITY_WARN_M = 200;
+
+  function buildSlots() {
+    // 12 one-hour slots hardcoded to 2026-12-31 14:00 CET .. 2027-01-01 02:00 CET (Europe/Berlin, UTC+1)
+    const defs = [
+      { startDate: '2026-12-31', startH: '14', endDate: '2026-12-31', endH: '15', isMidnight: false },
+      { startDate: '2026-12-31', startH: '15', endDate: '2026-12-31', endH: '16', isMidnight: false },
+      { startDate: '2026-12-31', startH: '16', endDate: '2026-12-31', endH: '17', isMidnight: false },
+      { startDate: '2026-12-31', startH: '17', endDate: '2026-12-31', endH: '18', isMidnight: false },
+      { startDate: '2026-12-31', startH: '18', endDate: '2026-12-31', endH: '19', isMidnight: false },
+      { startDate: '2026-12-31', startH: '19', endDate: '2026-12-31', endH: '20', isMidnight: false },
+      { startDate: '2026-12-31', startH: '20', endDate: '2026-12-31', endH: '21', isMidnight: false },
+      { startDate: '2026-12-31', startH: '21', endDate: '2026-12-31', endH: '22', isMidnight: false },
+      { startDate: '2026-12-31', startH: '22', endDate: '2026-12-31', endH: '23', isMidnight: false },
+      { startDate: '2026-12-31', startH: '23', endDate: '2027-01-01', endH: '00', isMidnight: false },
+      { startDate: '2027-01-01', startH: '00', endDate: '2027-01-01', endH: '01', isMidnight: true },
+      { startDate: '2027-01-01', startH: '01', endDate: '2027-01-01', endH: '02', isMidnight: false },
+    ];
+
+    return defs.map((d, index) => {
+      const startHour = `${d.startH}:00`;
+      const endHour = `${d.endH}:00`;
+      const startLocal = `${d.startDate}T${startHour}`;
+      const endLocal = `${d.endDate}T${endHour}`;
+      const startCet = `${startLocal}:00+01:00`;
+      const endCet = `${endLocal}:00+01:00`;
+      return {
+        index,
+        label: `${startHour}\u2013${endHour}`,
+        shortLabel: `${d.startH}\u2013${d.endH}`,
+        startHour,
+        endHour,
+        isMidnight: d.isMidnight,
+        startLocal,
+        endLocal,
+        startCet,
+        endCet,
+        startUtcMs: Date.parse(startCet),
+        endUtcMs: Date.parse(endCet),
+      };
+    });
+  }
+
+  function buildMinutely15Slots() {
+    const slots = [];
+    for (let index = 0; index < 48; index++) {
+      const startOffsetMin = index * 15;
+      const endOffsetMin = (index + 1) * 15;
+
+      const startTotalH = 14 + Math.floor(startOffsetMin / 60);
+      const startM = startOffsetMin % 60;
+      const startDate = startTotalH >= 24 ? '2027-01-01' : '2026-12-31';
+      const startH = String(startTotalH % 24).padStart(2, '0');
+      const startMin = String(startM).padStart(2, '0');
+
+      const endTotalH = 14 + Math.floor(endOffsetMin / 60);
+      const endM = endOffsetMin % 60;
+      const endDate = endTotalH >= 24 ? '2027-01-01' : '2026-12-31';
+      const endH = String(endTotalH % 24).padStart(2, '0');
+      const endMin = String(endM).padStart(2, '0');
+
+      const timeLabel = `${startH}:${startMin}`;
+      const endTimeLabel = `${endH}:${endMin}`;
+      const startLocal = `${startDate}T${timeLabel}`;
+      const endLocal = `${endDate}T${endTimeLabel}`;
+      const startCet = `${startLocal}:00+01:00`;
+      const endCet = `${endLocal}:00+01:00`;
+
+      slots.push({
+        index,
+        timeLabel,
+        endTimeLabel,
+        label: `${timeLabel}\u2013${endTimeLabel}`,
+        isHour: startM === 0,
+        isMidnight: startDate === '2027-01-01' && startH === '00' && startMin === '00',
+        startLocal,
+        endLocal,
+        startCet,
+        endCet,
+        startUtcMs: Date.parse(startCet),
+        endUtcMs: Date.parse(endCet),
+      });
+    }
+    return slots;
+  }
+
+  const CONFIG = {
+    lat: 52.30038,
+    lon: 7.13223,
+    locationName: 'Landal Bad Bentheim',
+    timezone: 'Europe/Berlin',
+    // 7x7 grid (49 points) covering full zoom-9 viewport (up to 520x240px) + >25% margin on all 4 sides
+    grid: {
+      rows: 7,
+      cols: 7,
+      latNorth: 52.60,
+      latSouth: 52.00,
+      lonWest: 6.15,
+      lonEast: 8.11,
+    },
+    slots: buildSlots(),
+    minutely15Slots: buildMinutely15Slots(),
+    models: [
+      { id: 'icon_d2', name: 'DWD ICON-D2', provider: 'DWD', resolution: '2 km', weight: 3.5, tier: 'local', omKey: 'icon_d2' },
+      { id: 'knmi_harmonie', name: 'KNMI HARMONIE', provider: 'KNMI', resolution: '2,5 km', weight: 3.2, tier: 'local', omKey: 'knmi_harmonie_arome_netherlands' },
+      { id: 'dmi_harmonie', name: 'DMI HARMONIE', provider: 'DMI', resolution: '2 km', weight: 2.8, tier: 'local', omKey: 'dmi_harmonie_arome_europe' },
+      { id: 'dwd_mosmix', name: 'DWD MOSMIX', provider: 'Bright Sky / DWD', resolution: 'Station', weight: 2.8, tier: 'local', omKey: null },
+      { id: 'arome_hd', name: 'M\u00e9t\u00e9o-France AROME', provider: 'M\u00e9t\u00e9o-France', resolution: '2,5 km', weight: 2.2, tier: 'local', omKey: 'meteofrance_arome_france' },
+      { id: 'ecmwf_ifs', name: 'ECMWF IFS', provider: 'ECMWF', resolution: '9 km', weight: 2.2, tier: 'europe', omKey: 'ecmwf_ifs025' },
+      { id: 'ecmwf_aifs', name: 'ECMWF AIFS (AI)', provider: 'ECMWF', resolution: '28 km AI', weight: 2.0, tier: 'europe', omKey: 'ecmwf_aifs025_single' },
+      { id: 'met_no', name: 'MET Norway / Yr.no', provider: 'MET Norway', resolution: '2,5\u20139 km', weight: 1.8, tier: 'europe', omKey: null },
+      { id: 'icon_eu', name: 'DWD ICON-EU', provider: 'DWD', resolution: '7 km', weight: 1.4, tier: 'europe', omKey: 'icon_eu' },
+      { id: 'ukmo', name: 'UK Met Office', provider: 'UKMO', resolution: '10 km', weight: 1.0, tier: 'europe', omKey: 'ukmo_seamless' },
+      { id: 'arpege', name: 'M\u00e9t\u00e9o-France ARPEGE', provider: 'M\u00e9t\u00e9o-France', resolution: '10 km', weight: 1.0, tier: 'europe', omKey: 'meteofrance_arpege_europe' },
+      { id: 'gfs', name: 'NOAA GFS', provider: 'NOAA', resolution: '13 km', weight: 0.6, tier: 'global', omKey: 'gfs_seamless' },
+      { id: 'gem', name: 'GEM Canada', provider: 'ECCC', resolution: '15 km', weight: 0.5, tier: 'global', omKey: 'gem_seamless' },
+      { id: 'cma_grapes', name: 'CMA GRAPES', provider: 'CMA', resolution: '15 km', weight: 0.4, tier: 'global', omKey: 'cma_grapes_global' },
+    ],
+  };
+
+  const DEFAULT_15M_MODEL_IDS = ['icon_d2', 'knmi_harmonie'];
+
+  function buildGridCoordinates(lat0 = CONFIG.lat, lon0 = CONFIG.lon, grid = CONFIG.grid) {
+    const rows = grid.rows || 7;
+    const cols = grid.cols || 7;
+    const latNorth = Number.isFinite(grid.latNorth) ? grid.latNorth : Number((lat0 + 0.30).toFixed(4));
+    const latSouth = Number.isFinite(grid.latSouth) ? grid.latSouth : Number((lat0 - 0.30).toFixed(4));
+    const lonWest = Number.isFinite(grid.lonWest) ? grid.lonWest : Number((lon0 - 0.98).toFixed(4));
+    const lonEast = Number.isFinite(grid.lonEast) ? grid.lonEast : Number((lon0 + 0.98).toFixed(4));
+
+    const lats = [];
+    const lons = [];
+    // Row 0 = north (latNorth), Row rows-1 = south (latSouth) so canvas Y matches north-up directly
+    for (let r = 0; r < rows; r++) {
+      const lat = Number((latNorth - (r / Math.max(1, rows - 1)) * (latNorth - latSouth)).toFixed(4));
+      for (let c = 0; c < cols; c++) {
+        const lon = Number((lonWest + (c / Math.max(1, cols - 1)) * (lonEast - lonWest)).toFixed(4));
+        lats.push(lat);
+        lons.push(lon);
+      }
+    }
+    return { rows, cols, lats, lons, latNorth, latSouth, lonWest, lonEast };
+  }
+
+  /**
+   * Fill any null grid cells with the average of valid 8-connected neighbor cells
+   * so missing model points never create dark bites or triangular holes on the map.
+   */
+  function fillNullGridCells(values, rows, cols, decimals = 2) {
+    const out = values.slice();
+    const factor = Math.pow(10, decimals);
+    for (let pass = 0; pass < Math.max(rows, cols); pass++) {
+      let hasNull = false;
+      let changed = false;
+      const next = out.slice();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          if (out[idx] !== null && Number.isFinite(out[idx])) continue;
+          hasNull = true;
+          let sum = 0;
+          let count = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr;
+              const nc = c + dc;
+              if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+              const v = out[nr * cols + nc];
+              if (v !== null && Number.isFinite(v)) {
+                sum += v;
+                count++;
+              }
+            }
+          }
+          if (count > 0) {
+            next[idx] = Math.round((sum / count) * factor) / factor;
+            changed = true;
+          }
+        }
+      }
+      for (let i = 0; i < out.length; i++) out[i] = next[i];
+      if (!hasNull || !changed) break;
+    }
+    for (let i = 0; i < out.length; i++) {
+      if (out[i] === null || !Number.isFinite(out[i])) out[i] = 0;
+    }
+    return out;
+  }
+
+  function toFiniteMm(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    return n < 0 ? 0 : n;
+  }
+
+  function toFiniteProb(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    return Math.min(100, Math.max(0, n));
+  }
+
+  function toFiniteNonNeg(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return n;
+  }
+
+  function toFiniteTemp(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    return n;
+  }
+
+  function toFiniteDeg(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return null;
+    return ((n % 360) + 360) % 360;
+  }
+
+  function degreesToDutchCompass(deg) {
+    if (deg === null || deg === undefined || deg === '') return '';
+    const n = Number(deg);
+    if (!Number.isFinite(n)) return '';
+    const dirs = ['N', 'NO', 'O', 'ZO', 'Z', 'ZW', 'W', 'NW'];
+    const norm = ((n % 360) + 360) % 360;
+    return dirs[Math.round(norm / 45) % 8];
+  }
+
+  function computeCircularMeanDeg(pairs) {
+    if (!Array.isArray(pairs) || pairs.length === 0) return null;
+    let sinSum = 0;
+    let cosSum = 0;
+    let weightSum = 0;
+    let fallbackDeg = null;
+    for (const item of pairs) {
+      if (!item) continue;
+      const deg = toFiniteDeg(item.value);
+      const w = Number(item.weight);
+      if (deg === null || !Number.isFinite(w) || w <= 0) continue;
+      if (fallbackDeg === null) fallbackDeg = deg;
+      const rad = (deg * Math.PI) / 180;
+      sinSum += Math.sin(rad) * w;
+      cosSum += Math.cos(rad) * w;
+      weightSum += w;
+    }
+    if (weightSum <= 0) return null;
+    if (Math.hypot(sinSum, cosSum) < 1e-9) {
+      return Math.round(fallbackDeg) % 360;
+    }
+    const angleDeg = (Math.atan2(sinSum, cosSum) * 180) / Math.PI;
+    const norm = ((angleDeg % 360) + 360) % 360;
+    return Math.round(norm) % 360;
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * clamp(t, 0, 1);
+  }
+
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  function round2(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function round3(n) {
+    return Math.round(n * 1000) / 1000;
+  }
+
+  function parseTimestampToUtcMs(ts) {
+    if (typeof ts !== 'string' || !ts.trim()) return NaN;
+    const s = ts.trim();
+    if (/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+      return Date.parse(s);
+    }
+    const normalized = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s) ? `${s}:00+01:00` : `${s}+01:00`;
+    return Date.parse(normalized);
+  }
+
+  function createEmptySeries(slots) {
+    return slots.map(() => ({ mm: null, prob: null }));
+  }
+
+  function createEmpty15mSeries(slots15m) {
+    return slots15m.map(() => ({ mm15: null, mmPerHour: null }));
+  }
+
+  function buildEndSlotMap(slots) {
+    const map = new Map();
+    for (let i = 0; i < slots.length; i++) {
+      map.set(slots[i].endUtcMs, i);
+    }
+    return map;
+  }
+
+  function buildStartSlotMap(slots) {
+    const map = new Map();
+    for (let i = 0; i < slots.length; i++) {
+      map.set(slots[i].startUtcMs, i);
+    }
+    return map;
+  }
+
+  function describeRainIntensity(mmPerHour) {
+    if (mmPerHour === null || mmPerHour === undefined || mmPerHour === '') {
+      return { level: 'dry', label: 'Geen data', shortLabel: 'Geen data', advice: '' };
+    }
+    const raw = Number(mmPerHour);
+    if (!Number.isFinite(raw)) {
+      return { level: 'dry', label: 'Geen data', shortLabel: 'Geen data', advice: '' };
+    }
+    const v = Math.max(0, raw);
+    if (v < 0.05) return { level: 'dry', label: 'Kurkdroog', shortLabel: 'Droog', advice: 'Ideaal vuurwerkweer.' };
+    if (v < DRY_THRESHOLD_MM) return { level: 'dry', label: 'Vrijwel droog', shortLabel: 'Droog', advice: 'Prima om af te steken.' };
+    if (v < 0.45) return { level: 'drizzle', label: 'Paar spetters / lichte motregen', shortLabel: 'Spetters', advice: 'Nauwelijks merkbaar.' };
+    if (v < 1.2) return { level: 'light', label: 'Lichte regen', shortLabel: 'Lichte regen', advice: 'Houd lonten droog.' };
+    if (v < 3.0) return { level: 'moderate', label: 'Matige regen', shortLabel: 'Matige regen', advice: 'Even wachten op een droge pauze.' };
+    return { level: 'heavy', label: 'Harde regen', shortLabel: 'Harde regen', advice: 'Afsteken afgeraden.' };
+  }
+
+  /**
+   * Honest Vuurwerk Score (0.0 to 10.0) based on the 3 real fireworks dealbreakers:
+   * 1. Rain (mm/u + consensus)
+   * 2. Wind gusts & sustained wind (km/h)
+   * 3. Visibility / fog (m)
+   * Null inputs never cause NaN.
+   */
+  function computeFireworksScoreV5(input = {}) {
+    const mm = toFiniteMm(input.mm);
+    const gustKmh = toFiniteNonNeg(input.gustKmh);
+    const windSpeedKmh = toFiniteNonNeg(input.windSpeedKmh);
+    const visibilityM = toFiniteNonNeg(input.visibilityM);
+    const dryRatio =
+      input.dryRatio !== null && input.dryRatio !== undefined && Number.isFinite(Number(input.dryRatio))
+        ? clamp(Number(input.dryRatio), 0, 1)
+        : null;
+
+    let score = 10.0;
+    let cap = 10.0;
+
+    // 1. Rain penalty & hard cap
+    let rainPart = 'Droog';
+    if (mm !== null) {
+      if (mm < 0.15) {
+        if (dryRatio !== null && dryRatio < 0.5 && mm >= 0.08) {
+          score -= 0.3;
+        }
+        rainPart = 'Droog';
+      } else if (mm < 0.5) {
+        score -= lerp(1.5, 2.5, (mm - 0.15) / 0.35);
+        rainPart = 'Spetters';
+      } else if (mm < 2.0) {
+        score -= lerp(3.5, 6.0, (mm - 0.5) / 1.5);
+        rainPart = mm < 1.2 ? 'Lichte regen' : 'Regen';
+      } else {
+        score -= lerp(6.5, 8.0, (mm - 2.0) / 3.0);
+        cap = Math.min(cap, 2.5);
+        rainPart = 'Harde regen';
+      }
+    }
+
+    // 2. Wind gusts & sustained wind penalty (realistic for fireworks: sustained 18-21 km/h is fine,
+    // only truly heavy gusts >= 65 km/h trigger a hard safety cap)
+    let windPart = '';
+    if (gustKmh !== null) {
+      if (gustKmh < 30) {
+        windPart = 'Rustige wind';
+      } else if (gustKmh < 45) {
+        score -= lerp(0.3, 1.0, (gustKmh - 30) / 15);
+        windPart = `Matige wind (${Math.round(gustKmh)} km/u)`;
+      } else if (gustKmh < 65) {
+        score -= lerp(1.0, 2.8, (gustKmh - 45) / 20);
+        windPart = `Stevige stoten (${Math.round(gustKmh)} km/u)`;
+      } else {
+        score -= lerp(3.5, 6.0, (gustKmh - 65) / 20);
+        cap = Math.min(cap, gustKmh >= 75 ? 3.0 : 4.5);
+        windPart = `Stormstoten (${Math.round(gustKmh)} km/u)`;
+      }
+    }
+    if (windSpeedKmh !== null && windSpeedKmh >= 35) {
+      score -= lerp(0.5, 1.5, (windSpeedKmh - 35) / 20);
+    }
+
+    // 3. Visibility / fog penalty & hard cap
+    let visPart = '';
+    if (visibilityM !== null) {
+      if (visibilityM >= 1000) {
+        visPart = 'Goed zicht';
+      } else if (visibilityM >= 300) {
+        score -= lerp(2.5, 1.0, (visibilityM - 300) / 700);
+        visPart = `Heiig (${Math.round(visibilityM)} m)`;
+      } else if (visibilityM >= 250) {
+        score -= 3.5;
+        visPart = `Mistig (${Math.round(visibilityM)} m)`;
+      } else {
+        score -= lerp(6.5, 4.5, visibilityM / 250);
+        cap = Math.min(cap, 3.0);
+        visPart = `Dichte mist (${Math.round(visibilityM)} m)`;
+      }
+    }
+
+    const finalScore = round1(clamp(Math.min(score, cap), 0, 10));
+
+    let level = 'bad';
+    let label = 'Slecht · liever wachten';
+    if (finalScore >= 7.5) {
+      level = 'good';
+      label = 'Top vuurwerkweer';
+    } else if (finalScore >= 5.5) {
+      level = 'fair';
+      label = 'Redelijk · let op wind/bui';
+    } else if (finalScore >= 3.5) {
+      level = 'poor';
+      label = 'Matig · lastig afsteken';
+    }
+
+    const reasonParts = [rainPart, windPart, visPart].filter(Boolean);
+    return {
+      score: finalScore,
+      level,
+      label,
+      shortReason: reasonParts.join(' \u00b7 '),
+    };
+  }
+
+  function normalizeOpenMeteo(json, slots = CONFIG.slots) {
+    const omModels = CONFIG.models.filter((m) => m.omKey !== null);
+    const result = {};
+    for (const m of omModels) {
+      result[m.id] = createEmptySeries(slots);
+    }
+
+    const hourly = json && json.hourly;
+    if (!hourly || !Array.isArray(hourly.time)) {
+      return result;
+    }
+
+    const endSlotMap = buildEndSlotMap(slots);
+    const times = hourly.time;
+    const matchedIndices = [];
+    for (let i = 0; i < times.length; i++) {
+      const ms = parseTimestampToUtcMs(times[i]);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx !== undefined) {
+        matchedIndices.push({ timeIdx: i, slotIdx });
+      }
+    }
+
+    for (const m of omModels) {
+      const mmArr = hourly[`precipitation_${m.omKey}`];
+      const probArr = hourly[`precipitation_probability_${m.omKey}`];
+      if (!Array.isArray(mmArr) && !Array.isArray(probArr)) continue;
+
+      for (const { timeIdx, slotIdx } of matchedIndices) {
+        const mm = Array.isArray(mmArr) ? toFiniteMm(mmArr[timeIdx]) : null;
+        const prob = Array.isArray(probArr) ? toFiniteProb(probArr[timeIdx]) : null;
+        result[m.id][slotIdx] = { mm, prob };
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Extract wind gusts (km/h), sustained wind (km/h), visibility (m), cloud cover (%),
+   * temperature (°C), and wind direction (deg) from the existing Open-Meteo hourly response (0 extra API calls).
+   */
+  function normalizeOpenMeteoSafety(json, slots = CONFIG.slots) {
+    const empty = slots.map((s) => ({
+      index: s.index,
+      startHour: s.startHour,
+      endHour: s.endHour,
+      startUtcMs: s.startUtcMs,
+      endUtcMs: s.endUtcMs,
+      gustKmh: null,
+      windSpeedKmh: null,
+      visibilityM: null,
+      cloudCover: null,
+      tempC: null,
+      windDirDeg: null,
+    }));
+
+    const hourly = json && json.hourly;
+    if (!hourly || !Array.isArray(hourly.time)) {
+      return empty;
+    }
+
+    const endSlotMap = buildEndSlotMap(slots);
+    const times = hourly.time;
+
+    const matched = [];
+    for (let i = 0; i < times.length; i++) {
+      const ms = parseTimestampToUtcMs(times[i]);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx !== undefined) {
+        matched.push({ timeIdx: i, slotIdx });
+      }
+    }
+
+    const omModels = CONFIG.models.filter((m) => m.omKey !== null);
+
+    for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+      const entry = matched.find((m) => m.slotIdx === sIdx);
+      if (!entry) continue;
+      const tIdx = entry.timeIdx;
+
+      const gustPairs = [];
+      const speedPairs = [];
+      const visPairs = [];
+      const cloudPairs = [];
+      const tempPairs = [];
+      const windDirPairs = [];
+
+      for (const m of omModels) {
+        const gArr = hourly[`wind_gusts_10m_${m.omKey}`];
+        if (Array.isArray(gArr)) {
+          const g = toFiniteNonNeg(gArr[tIdx]);
+          if (g !== null) gustPairs.push({ value: g, weight: m.weight });
+        }
+        const sArr = hourly[`wind_speed_10m_${m.omKey}`];
+        if (Array.isArray(sArr)) {
+          const sp = toFiniteNonNeg(sArr[tIdx]);
+          if (sp !== null) speedPairs.push({ value: sp, weight: m.weight });
+        }
+        const vArr = hourly[`visibility_${m.omKey}`];
+        if (Array.isArray(vArr)) {
+          const v = toFiniteNonNeg(vArr[tIdx]);
+          if (v !== null) visPairs.push({ value: v, weight: m.weight });
+        }
+        const cArr = hourly[`cloud_cover_${m.omKey}`];
+        if (Array.isArray(cArr)) {
+          const c = toFiniteProb(cArr[tIdx]);
+          if (c !== null) cloudPairs.push({ value: c, weight: m.weight });
+        }
+        const tArr = hourly[`temperature_2m_${m.omKey}`];
+        if (Array.isArray(tArr)) {
+          const t = toFiniteTemp(tArr[tIdx]);
+          if (t !== null) tempPairs.push({ value: t, weight: m.weight });
+        }
+        const dArr = hourly[`wind_direction_10m_${m.omKey}`];
+        if (Array.isArray(dArr)) {
+          const d = toFiniteDeg(dArr[tIdx]);
+          if (d !== null) windDirPairs.push({ value: d, weight: m.weight });
+        }
+      }
+
+      if (gustPairs.length > 0) empty[sIdx].gustKmh = Math.round(computeWeightedMedian(gustPairs));
+      if (speedPairs.length > 0) empty[sIdx].windSpeedKmh = Math.round(computeWeightedMedian(speedPairs));
+      if (visPairs.length > 0) empty[sIdx].visibilityM = Math.round(computeWeightedMedian(visPairs));
+      if (cloudPairs.length > 0) empty[sIdx].cloudCover = Math.round(computeWeightedMedian(cloudPairs));
+      if (tempPairs.length > 0) empty[sIdx].tempC = round1(computeWeightedMedian(tempPairs));
+      if (windDirPairs.length > 0) empty[sIdx].windDirDeg = computeCircularMeanDeg(windDirPairs);
+    }
+
+    return empty;
+  }
+
+  function normalizeOpenMeteo15m(json, slots15m = CONFIG.minutely15Slots) {
+    const result = {};
+    for (const id of DEFAULT_15M_MODEL_IDS) {
+      result[id] = createEmpty15mSeries(slots15m);
+    }
+
+    const minutely = json && json.minutely_15;
+    if (!minutely || !Array.isArray(minutely.time)) {
+      return result;
+    }
+
+    const units = (json && json.minutely_15_units) || {};
+    const endSlotMap = buildEndSlotMap(slots15m);
+    const times = minutely.time;
+    const matchedIndices = [];
+    for (let i = 0; i < times.length; i++) {
+      const ms = parseTimestampToUtcMs(times[i]);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx !== undefined) {
+        matchedIndices.push({ timeIdx: i, slotIdx });
+      }
+    }
+
+    const omModels = CONFIG.models.filter((m) => m.omKey !== null);
+    for (const m of omModels) {
+      const key = `precipitation_${m.omKey}`;
+      const mmArr = minutely[key];
+      if (!Array.isArray(mmArr)) continue;
+      if (!result[m.id]) {
+        result[m.id] = createEmpty15mSeries(slots15m);
+      }
+
+      const unitStr = String(units[key] || units.precipitation || 'mm').toLowerCase();
+      const isAlreadyPerHour = unitStr.includes('/h') || unitStr.includes('mm/u');
+
+      for (const { timeIdx, slotIdx } of matchedIndices) {
+        const raw = toFiniteMm(mmArr[timeIdx]);
+        if (raw === null) {
+          result[m.id][slotIdx] = { mm15: null, mmPerHour: null };
+        } else if (isAlreadyPerHour) {
+          result[m.id][slotIdx] = { mm15: round3(raw / 4), mmPerHour: round2(raw) };
+        } else {
+          result[m.id][slotIdx] = { mm15: round3(raw), mmPerHour: round2(raw * 4) };
+        }
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Normalize batched multi-coordinate Open-Meteo response (49 ICON-D2 grid points)
+   * into 49 compact frames (14:00..02:00 every 15 min) with precipMmH (mm/u) and cloudPct (0-100).
+   */
+  function normalizeSpatialGrid(jsonArray, slots = CONFIG.slots, slots15m = CONFIG.minutely15Slots) {
+    const coords = buildGridCoordinates();
+    const expectedCount = coords.rows * coords.cols;
+    if (!Array.isArray(jsonArray) || jsonArray.length < expectedCount) {
+      return null;
+    }
+
+    const end15Map = buildEndSlotMap(slots15m);
+    const endHMap = buildEndSlotMap(slots);
+    const num15 = slots15m.length;
+    const numH = slots.length;
+
+    // Pre-allocate 49 frames (0..48) with null sentinels so missing cells are filled from neighbors
+    const frames = [];
+    for (let k = 0; k <= num15; k++) {
+      const slot15 = k < num15 ? slots15m[k] : slots15m[num15 - 1];
+      frames.push({
+        index: k,
+        timeLabel: k < num15 ? slot15.timeLabel : '02:00',
+        isMidnight: k < num15 ? Boolean(slot15.isMidnight) : false,
+        utcMs: k < num15 ? slot15.startUtcMs : slot15.endUtcMs,
+        precipMmH: new Array(expectedCount).fill(null),
+        cloudPct: new Array(expectedCount).fill(null),
+      });
+    }
+
+    for (let cell = 0; cell < expectedCount; cell++) {
+      const loc = jsonArray[cell];
+      if (!loc || typeof loc !== 'object') continue;
+
+      // Support both combined multi-model grid (icon_d2 + knmi_harmonie) and single-model payloads
+      const m15 = loc.minutely_15;
+      const m15Units = loc.minutely_15_units || {};
+      const m15Series = [];
+      if (m15 && Array.isArray(m15.time)) {
+        const keys15 = [
+          'precipitation_icon_d2',
+          'precipitation_knmi_harmonie_arome_netherlands',
+          'precipitation',
+        ];
+        for (const k of keys15) {
+          if (Array.isArray(m15[k])) {
+            const u = String(m15Units[k] || m15Units.precipitation || 'mm').toLowerCase();
+            m15Series.push({ arr: m15[k], perHour: u.includes('/h') });
+          }
+        }
+      }
+      const has15m = m15Series.length > 0;
+
+      if (has15m) {
+        for (let i = 0; i < m15.time.length; i++) {
+          const ms = parseTimestampToUtcMs(m15.time[i]);
+          const qIdx = end15Map.get(ms);
+          if (qIdx === undefined) continue;
+          let sum = 0;
+          let cnt = 0;
+          for (const s of m15Series) {
+            const raw = toFiniteMm(s.arr[i]);
+            if (raw !== null) {
+              sum += s.perHour ? raw : raw * 4;
+              cnt++;
+            }
+          }
+          if (cnt > 0) {
+            frames[qIdx].precipMmH[cell] = round2(sum / cnt);
+          }
+        }
+        frames[num15].precipMmH[cell] = frames[num15 - 1].precipMmH[cell];
+      }
+
+      const h = loc.hourly;
+      if (h && Array.isArray(h.time)) {
+        const cloudArrays = [
+          h.cloud_cover_icon_d2,
+          h.cloud_cover_knmi_harmonie_arome_netherlands,
+          h.cloud_cover,
+        ].filter(Array.isArray);
+        const hPrecipArrays = [
+          h.precipitation_icon_d2,
+          h.precipitation_knmi_harmonie_arome_netherlands,
+          h.precipitation,
+        ].filter(Array.isArray);
+
+        const hourlyClouds = new Array(numH).fill(null);
+        const hourlyPrecip = new Array(numH).fill(null);
+        for (let i = 0; i < h.time.length; i++) {
+          const ms = parseTimestampToUtcMs(h.time[i]);
+          const hIdx = endHMap.get(ms);
+          if (hIdx === undefined) continue;
+          if (cloudArrays.length > 0) {
+            let cSum = 0;
+            let cCnt = 0;
+            for (const arr of cloudArrays) {
+              const v = toFiniteProb(arr[i]);
+              if (v !== null) {
+                cSum += v;
+                cCnt++;
+              }
+            }
+            if (cCnt > 0) hourlyClouds[hIdx] = cSum / cCnt;
+          }
+          if (!has15m && hPrecipArrays.length > 0) {
+            let pSum = 0;
+            let pCnt = 0;
+            for (const arr of hPrecipArrays) {
+              const v = toFiniteMm(arr[i]);
+              if (v !== null) {
+                pSum += v;
+                pCnt++;
+              }
+            }
+            if (pCnt > 0) hourlyPrecip[hIdx] = pSum / pCnt;
+          }
+        }
+
+        const hasAnyCloud = hourlyClouds.some((v) => v !== null);
+        const hasAnyHPrecip = hourlyPrecip.some((v) => v !== null);
+        const maxHIdx = Math.max(0, numH - 1);
+
+        for (let k = 0; k <= num15; k++) {
+          const hFloat = clamp(k * 0.25 - 0.5, 0, maxHIdx);
+          const lo = Math.floor(hFloat);
+          const hi = Math.min(maxHIdx, lo + 1);
+          const frac = hFloat - lo;
+
+          if (hasAnyCloud) {
+            const cLo = hourlyClouds[lo] !== null ? hourlyClouds[lo] : hourlyClouds[hi];
+            const cHi = hourlyClouds[hi] !== null ? hourlyClouds[hi] : cLo;
+            if (cLo !== null && cHi !== null) {
+              frames[k].cloudPct[cell] = Math.round(cLo * (1 - frac) + cHi * frac);
+            }
+          }
+
+          if (!has15m && hasAnyHPrecip) {
+            const pLo = hourlyPrecip[lo] !== null ? hourlyPrecip[lo] : hourlyPrecip[hi];
+            const pHi = hourlyPrecip[hi] !== null ? hourlyPrecip[hi] : pLo;
+            if (pLo !== null && pHi !== null) {
+              frames[k].precipMmH[cell] = round2(pLo * (1 - frac) + pHi * frac);
+            }
+          }
+        }
+      }
+    }
+
+    // Fill any null cells using valid neighbor averages (prevents holes/bites on the map)
+    for (let k = 0; k <= num15; k++) {
+      frames[k].precipMmH = fillNullGridCells(frames[k].precipMmH, coords.rows, coords.cols, 2);
+      frames[k].cloudPct = fillNullGridCells(frames[k].cloudPct, coords.rows, coords.cols, 0);
+    }
+
+    return {
+      rows: coords.rows,
+      cols: coords.cols,
+      latNorth: coords.latNorth,
+      latSouth: coords.latSouth,
+      lonWest: coords.lonWest,
+      lonEast: coords.lonEast,
+      frames,
+    };
+  }
+
+  function normalizeBrightSky(json, slots = CONFIG.slots) {
+    const series = createEmptySeries(slots);
+    const weather = json && json.weather;
+    if (!Array.isArray(weather)) return series;
+
+    const endSlotMap = buildEndSlotMap(slots);
+    for (const entry of weather) {
+      if (!entry || typeof entry.timestamp !== 'string') continue;
+      const ms = parseTimestampToUtcMs(entry.timestamp);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx === undefined) continue;
+      series[slotIdx] = {
+        mm: toFiniteMm(entry.precipitation),
+        prob: toFiniteProb(entry.precipitation_probability),
+      };
+    }
+    return series;
+  }
+
+  function normalizeBrightSkyWind(json, slots = CONFIG.slots) {
+    const series = slots.map(() => ({ gustKmh: null, windSpeedKmh: null, tempC: null, windDirDeg: null }));
+    const weather = json && json.weather;
+    if (!Array.isArray(weather)) return series;
+
+    const endSlotMap = buildEndSlotMap(slots);
+    for (const entry of weather) {
+      if (!entry || typeof entry.timestamp !== 'string') continue;
+      const ms = parseTimestampToUtcMs(entry.timestamp);
+      const slotIdx = endSlotMap.get(ms);
+      if (slotIdx === undefined) continue;
+      series[slotIdx] = {
+        gustKmh: toFiniteNonNeg(entry.wind_gust_speed),
+        windSpeedKmh: toFiniteNonNeg(entry.wind_speed),
+        tempC: toFiniteTemp(entry.temperature),
+        windDirDeg: toFiniteDeg(entry.wind_direction),
+      };
+    }
+    return series;
+  }
+
+  function blendWindValue(omVal, stationVal) {
+    const om = toFiniteNonNeg(omVal);
+    const st = toFiniteNonNeg(stationVal);
+    if (om !== null && st !== null) return Math.round(0.55 * st + 0.45 * om);
+    if (st !== null) return Math.round(st);
+    if (om !== null) return Math.round(om);
+    return null;
+  }
+
+  function blendTempValue(omVal, stationVal) {
+    const om = toFiniteTemp(omVal);
+    const st = toFiniteTemp(stationVal);
+    if (om !== null && st !== null) return round1(0.55 * st + 0.45 * om);
+    if (st !== null) return round1(st);
+    if (om !== null) return round1(om);
+    return null;
+  }
+
+  function blendWindDirValue(omVal, stationVal) {
+    const om = toFiniteDeg(omVal);
+    const st = toFiniteDeg(stationVal);
+    if (om !== null && st !== null) {
+      return computeCircularMeanDeg([
+        { value: st, weight: 0.55 },
+        { value: om, weight: 0.45 },
+      ]);
+    }
+    if (st !== null) return Math.round(st) % 360;
+    if (om !== null) return Math.round(om) % 360;
+    return null;
+  }
+
+  function mergeSafetySlots(omSafety, brightSkyWind, slots = CONFIG.slots) {
+    const omArr = Array.isArray(omSafety) ? omSafety : [];
+    const bsArr = Array.isArray(brightSkyWind) ? brightSkyWind : [];
+    return slots.map((s, i) => {
+      const base = omArr[i] || {
+        index: s.index,
+        startHour: s.startHour,
+        endHour: s.endHour,
+        startUtcMs: s.startUtcMs,
+        endUtcMs: s.endUtcMs,
+        gustKmh: null,
+        windSpeedKmh: null,
+        visibilityM: null,
+        cloudCover: null,
+        tempC: null,
+        windDirDeg: null,
+      };
+      const bs = bsArr[i] || null;
+      const windDirDeg = blendWindDirValue(base.windDirDeg, bs ? bs.windDirDeg : null);
+      return {
+        ...base,
+        gustKmh: blendWindValue(base.gustKmh, bs ? bs.gustKmh : null),
+        windSpeedKmh: blendWindValue(base.windSpeedKmh, bs ? bs.windSpeedKmh : null),
+        visibilityM: base.visibilityM ?? null,
+        cloudCover: base.cloudCover ?? null,
+        tempC: blendTempValue(base.tempC, bs ? bs.tempC : null),
+        windDirDeg,
+        windCompass: degreesToDutchCompass(windDirDeg),
+      };
+    });
+  }
+
+  function normalizeMetNorway(json, slots = CONFIG.slots) {
+    const series = createEmptySeries(slots);
+    const timeseries = json && json.properties && json.properties.timeseries;
+    if (!Array.isArray(timeseries)) return series;
+
+    const startSlotMap = buildStartSlotMap(slots);
+    for (const entry of timeseries) {
+      if (!entry || typeof entry.time !== 'string') continue;
+      const ms = parseTimestampToUtcMs(entry.time);
+      const slotIdx = startSlotMap.get(ms);
+      if (slotIdx === undefined) continue;
+      const details = entry.data && entry.data.next_1_hours && entry.data.next_1_hours.details;
+      if (!details) continue;
+      series[slotIdx] = {
+        mm: toFiniteMm(details.precipitation_amount),
+        prob: toFiniteProb(details.probability_of_precipitation),
+      };
+    }
+    return series;
+  }
+
+  function parseBuienradarRaintext(text, nowInput = Date.now(), slots = CONFIG.slots) {
+    if (typeof text !== 'string' || !text.trim()) {
+      return { points: [], inWindow: false };
+    }
+
+    const nowMs =
+      nowInput instanceof Date ? nowInput.getTime() : Number.isFinite(Number(nowInput)) ? Number(nowInput) : Date.now();
+    const windowStartMs = slots[0].startUtcMs;
+    const windowEndMs = slots[slots.length - 1].endUtcMs;
+
+    const berlinMs = nowMs + 3600000;
+    const berlinDateObj = new Date(berlinMs);
+    const baseYear = berlinDateObj.getUTCFullYear();
+    const baseMonth = berlinDateObj.getUTCMonth();
+    const baseDay = berlinDateObj.getUTCDate();
+    const nowBerlinMin = berlinDateObj.getUTCHours() * 60 + berlinDateObj.getUTCMinutes();
+
+    const lines = text.trim().split(/\r?\n/);
+    const points = [];
+    let prevTotalMin = null;
+    let dayOffset = 0;
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const match = line.match(/^(\d{1,3})\|(\d{2}):(\d{2})$/);
+      if (!match) continue;
+
+      const rawVal = Number(match[1]);
+      const hh = Number(match[2]);
+      const mm = Number(match[3]);
+      if (!Number.isFinite(rawVal) || hh > 23 || mm > 59) continue;
+
+      const totalMin = hh * 60 + mm;
+      if (prevTotalMin === null) {
+        if (nowBerlinMin - totalMin > 720) dayOffset = 1;
+        else if (totalMin - nowBerlinMin > 720) dayOffset = -1;
+      } else if (totalMin < prevTotalMin - 360) {
+        dayOffset += 1;
+      }
+      prevTotalMin = totalMin;
+
+      const utcMs = Date.UTC(baseYear, baseMonth, baseDay + dayOffset, hh - 1, mm, 0, 0);
+      const mmPerHour = rawVal <= 0 ? 0 : round2(Math.pow(10, (rawVal - 109) / 32));
+      const hourOffset = (utcMs - windowStartMs) / 3600000;
+
+      points.push({
+        timeLabel: `${match[2]}:${match[3]}`,
+        utcMs,
+        hourOffset: round3(hourOffset),
+        rawVal,
+        mmPerHour,
+      });
+    }
+
+    const inWindowPoints = points.filter((p) => p.utcMs >= windowStartMs && p.utcMs <= windowEndMs);
+    return { points: inWindowPoints, allPoints: points, inWindow: inWindowPoints.length > 0 };
+  }
+
+  function evaluateSafetyAlert(safetySlots, nowMs = null) {
+    if (!Array.isArray(safetySlots) || safetySlots.length === 0) return null;
+
+    const relevant = Number.isFinite(nowMs)
+      ? safetySlots.filter((s) => s && s.endUtcMs > nowMs)
+      : safetySlots;
+    const pool = relevant.length > 0 ? relevant : safetySlots;
+
+    let worstGust = null;
+    let worstVis = null;
+
+    for (const s of pool) {
+      if (!s) continue;
+      if (Number.isFinite(s.gustKmh) && s.gustKmh >= WIND_GUST_WARN_KMH) {
+        if (!worstGust || s.gustKmh > worstGust.gustKmh) worstGust = s;
+      }
+      if (Number.isFinite(s.visibilityM) && s.visibilityM < VISIBILITY_WARN_M) {
+        if (!worstVis || s.visibilityM < worstVis.visibilityM) worstVis = s;
+      }
+    }
+
+    if (worstGust && worstVis) {
+      return `Let op: windstoten rond ${worstGust.startHour} (${worstGust.gustKmh} km/u) en dichte mist (${worstVis.visibilityM} m)`;
+    }
+    if (worstGust) {
+      return `Let op: harde windstoten rond ${worstGust.startHour} (${worstGust.gustKmh} km/u)`;
+    }
+    if (worstVis) {
+      return `Let op: dichte mist rond ${worstVis.startHour} (${worstVis.visibilityM} m zicht)`;
+    }
+    return null;
+  }
+
+  /**
+   * Time-aware & score-aware Beste tijd:
+   * - Filters out elapsed hours.
+   * - Prefers higher Vuurwerk Score (e.g. dry + calm wind beats dry + 58 km/h gusts),
+   *   with slight tie-break preference for 00:00 when scores are close (within 0.3).
+   * - Falls back to "Minst nat" when no hour is dry.
+   */
+  function getTimeAwareWindow(slots, nowMs = Date.now()) {
+    if (!Array.isArray(slots) || slots.length === 0) {
+      return {
+        remainingSlots: [],
+        nowHourOffset: null,
+        bestChoice: { label: 'Beste tijd', range: '00:00 \u2013 01:00', isLeastWet: false },
+      };
+    }
+
+    const windowStart = slots[0].startUtcMs;
+    const windowEnd = slots[slots.length - 1].endUtcMs;
+    const validNow = Number.isFinite(nowMs);
+    const inEvening = validNow && nowMs >= windowStart && nowMs <= windowEnd;
+    const nowHourOffset = inEvening ? round3((nowMs - windowStart) / 3600000) : null;
+
+    const future = validNow ? slots.filter((s) => s && s.endUtcMs > nowMs) : slots;
+    const remainingSlots = future.length > 0 ? future : slots;
+
+    const hasScores = remainingSlots.some((s) => s && s.fireworks && Number.isFinite(s.fireworks.score));
+    const hasDryHour = remainingSlots.some((s) => s && Number.isFinite(s.mm) && s.mm < DRY_THRESHOLD_MM);
+
+    if (hasScores && hasDryHour) {
+      // Score-aware selection across contiguous dry runs (split runs if a dry hour has much worse wind/score)
+      const drySlots = remainingSlots.filter((s) => s && Number.isFinite(s.mm) && s.mm < DRY_THRESHOLD_MM);
+      const maxDryScore = Math.max(...drySlots.map((s) => s.fireworks.score));
+      const goodCut = Math.max(4.5, maxDryScore - 0.8);
+
+      let best = null;
+      let curStart = -1;
+      let curLen = 0;
+      let curScoreSum = 0;
+      let curHasMidnight = false;
+
+      const consider = () => {
+        if (curLen === 0) return;
+        const avgScore = curScoreSum / curLen;
+        if (!best) {
+          best = { start: curStart, len: curLen, avgScore, hasMidnight: curHasMidnight };
+          return;
+        }
+        const scoreDiff = avgScore - best.avgScore;
+        if (
+          scoreDiff > 0.35 ||
+          (Math.abs(scoreDiff) <= 0.35 && curHasMidnight && !best.hasMidnight) ||
+          (Math.abs(scoreDiff) <= 0.35 && curHasMidnight === best.hasMidnight && curLen > best.len)
+        ) {
+          best = { start: curStart, len: curLen, avgScore, hasMidnight: curHasMidnight };
+        }
+      };
+
+      for (let i = 0; i < remainingSlots.length; i++) {
+        const s = remainingSlots[i];
+        const isGoodDry =
+          s &&
+          Number.isFinite(s.mm) &&
+          s.mm < DRY_THRESHOLD_MM &&
+          s.fireworks &&
+          s.fireworks.score >= goodCut;
+        if (isGoodDry) {
+          if (curLen === 0) {
+            curStart = i;
+            curScoreSum = 0;
+            curHasMidnight = false;
+          }
+          curLen += 1;
+          curScoreSum += s.fireworks.score;
+          if (s.isMidnight) curHasMidnight = true;
+        } else {
+          consider();
+          curLen = 0;
+        }
+      }
+      consider();
+
+      if (best) {
+        const first = remainingSlots[best.start];
+        const last = remainingSlots[best.start + best.len - 1];
+        return {
+          remainingSlots,
+          nowHourOffset,
+          bestChoice: {
+            label: 'Beste tijd',
+            range: `${first.startHour} \u2013 ${last.endHour}`,
+            isLeastWet: false,
+          },
+        };
+      }
+    }
+
+    function bestContiguous(list, threshold) {
+      let best = null;
+      let curStart = -1;
+      let curLen = 0;
+      let curSum = 0;
+      let curHasMidnight = false;
+
+      const consider = () => {
+        if (curLen === 0) return;
+        const avg = curSum / curLen;
+        if (
+          !best ||
+          curLen > best.len ||
+          (curLen === best.len && curHasMidnight && !best.hasMidnight) ||
+          (curLen === best.len && curHasMidnight === best.hasMidnight && avg < best.avg)
+        ) {
+          best = { start: curStart, len: curLen, avg, hasMidnight: curHasMidnight };
+        }
+      };
+
+      for (let i = 0; i < list.length; i++) {
+        const s = list[i];
+        const mm = s && Number.isFinite(s.mm) ? s.mm : null;
+        if (mm !== null && mm < threshold) {
+          if (curLen === 0) {
+            curStart = i;
+            curSum = 0;
+            curHasMidnight = false;
+          }
+          curLen += 1;
+          curSum += mm;
+          if (s.isMidnight) curHasMidnight = true;
+        } else {
+          consider();
+          curLen = 0;
+        }
+      }
+      consider();
+      return best;
+    }
+
+    const dryRun = bestContiguous(remainingSlots, DRY_THRESHOLD_MM);
+    if (dryRun) {
+      const first = remainingSlots[dryRun.start];
+      const last = remainingSlots[dryRun.start + dryRun.len - 1];
+      return {
+        remainingSlots,
+        nowHourOffset,
+        bestChoice: { label: 'Beste tijd', range: `${first.startHour} \u2013 ${last.endHour}`, isLeastWet: false },
+      };
+    }
+
+    const drizzleRun = bestContiguous(remainingSlots, WET_THRESHOLD_MM);
+    if (drizzleRun) {
+      const first = remainingSlots[drizzleRun.start];
+      const last = remainingSlots[drizzleRun.start + drizzleRun.len - 1];
+      return {
+        remainingSlots,
+        nowHourOffset,
+        bestChoice: { label: 'Minst nat', range: `${first.startHour} \u2013 ${last.endHour}`, isLeastWet: true },
+      };
+    }
+
+    let driest = null;
+    for (const s of remainingSlots) {
+      if (!s || !Number.isFinite(s.mm)) continue;
+      if (!driest || s.mm < driest.mm || (s.mm === driest.mm && s.isMidnight)) {
+        driest = s;
+      }
+    }
+    if (driest) {
+      return {
+        remainingSlots,
+        nowHourOffset,
+        bestChoice: { label: 'Minst nat', range: `${driest.startHour} \u2013 ${driest.endHour}`, isLeastWet: true },
+      };
+    }
+
+    return {
+      remainingSlots,
+      nowHourOffset,
+      bestChoice: { label: 'Beste tijd', range: '00:00 \u2013 01:00', isLeastWet: false },
+    };
+  }
+
+  function computePercentile(values, p) {
+    if (values.length === 0) return null;
+    const sorted = values.slice().sort((a, b) => a - b);
+    if (sorted.length === 1) return round2(sorted[0]);
+    const pos = (sorted.length - 1) * p;
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    return round2(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo));
+  }
+
+  function computeWeightedMedian(pairs) {
+    if (!Array.isArray(pairs) || pairs.length === 0) return null;
+    const sorted = pairs.slice().sort((a, b) => a.value - b.value);
+    const totalWeight = sorted.reduce((acc, item) => acc + item.weight, 0);
+    if (totalWeight <= 0) return null;
+    const half = totalWeight / 2;
+    let cumulative = 0;
+    for (let i = 0; i < sorted.length; i++) {
+      cumulative += sorted[i].weight;
+      if (cumulative >= half) return sorted[i].value;
+    }
+    return sorted[sorted.length - 1].value;
+  }
+
+  function findDuplicateModelIds(sortedModels, modelSeries) {
+    const seenSignatures = new Set();
+    const duplicateIds = new Set();
+    for (const m of sortedModels) {
+      const series = modelSeries && modelSeries[m.id];
+      if (!Array.isArray(series) || series.length === 0) continue;
+      const mms = series.map((pt) => (pt ? toFiniteMm(pt.mm) : null));
+      if (!mms.some((v) => v !== null && v > 0)) continue;
+      const sig = mms.map((v) => (v === null ? 'n' : v.toFixed(2))).join(',');
+      if (seenSignatures.has(sig)) duplicateIds.add(m.id);
+      else seenSignatures.add(sig);
+    }
+    return duplicateIds;
+  }
+
+  function classifySlot(mm, weightedDryFraction) {
+    if (mm === null) return 'maybe';
+    if (mm < DRY_THRESHOLD_MM) return 'dry';
+    if (weightedDryFraction >= OUTLIER_DRY_RATIO && mm < WET_THRESHOLD_MM) return 'maybe';
+    if (mm < WET_THRESHOLD_MM) return 'maybe';
+    return 'wet';
+  }
+
+  function interpolateSlotMetric(slotSummaries, hourOffset, field) {
+    if (!Array.isArray(slotSummaries) || slotSummaries.length === 0) return null;
+    const pos = clamp(hourOffset - 0.5, 0, slotSummaries.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.min(slotSummaries.length - 1, lo + 1);
+    const frac = pos - lo;
+
+    const vLo = slotSummaries[lo] && Number.isFinite(slotSummaries[lo][field]) ? slotSummaries[lo][field] : null;
+    const vHi = slotSummaries[hi] && Number.isFinite(slotSummaries[hi][field]) ? slotSummaries[hi][field] : null;
+
+    if (vLo !== null && vHi !== null) return vLo * (1 - frac) + vHi * frac;
+    if (vLo !== null) return vLo;
+    if (vHi !== null) return vHi;
+    return null;
+  }
+
+  function interpolateSlotCircularDeg(slotSummaries, hourOffset, field) {
+    if (!Array.isArray(slotSummaries) || slotSummaries.length === 0) return null;
+    const pos = clamp(hourOffset - 0.5, 0, slotSummaries.length - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.min(slotSummaries.length - 1, lo + 1);
+    const frac = pos - lo;
+
+    const vLo = slotSummaries[lo] ? toFiniteDeg(slotSummaries[lo][field]) : null;
+    const vHi = slotSummaries[hi] ? toFiniteDeg(slotSummaries[hi][field]) : null;
+
+    if (vLo !== null && vHi !== null) {
+      if (frac <= 0) return Math.round(vLo) % 360;
+      if (frac >= 1) return Math.round(vHi) % 360;
+      return computeCircularMeanDeg([
+        { value: vLo, weight: 1 - frac },
+        { value: vHi, weight: frac },
+      ]);
+    }
+    if (vLo !== null) return Math.round(vLo) % 360;
+    if (vHi !== null) return Math.round(vHi) % 360;
+    return null;
+  }
+
+  /**
+   * Build 49 quarter-hour timeline points (14:00 through 02:00 inclusive) with:
+   * - 14-model hourly consensus blended with 15-min ICON-D2/HARMONIE (65/35) and gently 3-point smoothed
+   * - linearly interpolated wind gusts, sustained wind, visibility, cloud cover, and temperature
+   * - circularly interpolated wind direction (degrees + Dutch compass)
+   * - exact per-quarter Vuurwerk Score (0.0-10.0) using the same blended precipMmH
+   */
+  function buildQuarterTimeline(slotSummaries, minutely15Consensus, slots = CONFIG.slots) {
+    const baseUtc =
+      Array.isArray(slots) && slots[0] && Number.isFinite(slots[0].startUtcMs)
+        ? slots[0].startUtcMs
+        : Date.parse('2026-12-31T13:00:00Z');
+
+    const rawBlended = new Array(49);
+    for (let k = 0; k <= 48; k++) {
+      const hourOffset = k * 0.25;
+      const m15Idx = Math.min(47, k);
+      const m15Pt =
+        Array.isArray(minutely15Consensus) && minutely15Consensus[m15Idx]
+          ? minutely15Consensus[m15Idx]
+          : null;
+      const exact15Mm = m15Pt ? toFiniteMm(m15Pt.mmPerHour) : null;
+      const hourlyInterpMm = interpolateSlotMetric(slotSummaries, hourOffset, 'mm');
+
+      let blended = 0;
+      if (hourlyInterpMm !== null && exact15Mm !== null) {
+        blended = 0.65 * hourlyInterpMm + 0.35 * exact15Mm;
+      } else if (hourlyInterpMm !== null) {
+        blended = hourlyInterpMm;
+      } else if (exact15Mm !== null) {
+        blended = exact15Mm;
+      }
+      rawBlended[k] = Number.isFinite(blended) && blended >= 0 ? blended : 0;
+    }
+
+    const smoothed = new Array(49);
+    for (let k = 0; k <= 48; k++) {
+      const prev = rawBlended[Math.max(0, k - 1)];
+      const curr = rawBlended[k];
+      const next = rawBlended[Math.min(48, k + 1)];
+      const val = 0.25 * prev + 0.5 * curr + 0.25 * next;
+      smoothed[k] = Number.isFinite(val) && val > 0 ? round2(val) : 0;
+    }
+
+    const timeline = [];
+    for (let k = 0; k <= 48; k++) {
+      const hourOffset = k * 0.25;
+      const totalMin = k * 15;
+      const hh = String((14 + Math.floor(totalMin / 60)) % 24).padStart(2, '0');
+      const mmStr = String(totalMin % 60).padStart(2, '0');
+      const timeLabel = `${hh}:${mmStr}`;
+
+      const precipMmH = smoothed[k];
+
+      const gustInterp = interpolateSlotMetric(slotSummaries, hourOffset, 'gustKmh');
+      const speedInterp = interpolateSlotMetric(slotSummaries, hourOffset, 'windSpeedKmh');
+      const visInterp = interpolateSlotMetric(slotSummaries, hourOffset, 'visibilityM');
+      const cloudInterp = interpolateSlotMetric(slotSummaries, hourOffset, 'cloudCover');
+      const tempInterp = interpolateSlotMetric(slotSummaries, hourOffset, 'tempC');
+      const windDirDeg = interpolateSlotCircularDeg(slotSummaries, hourOffset, 'windDirDeg');
+
+      const windGustKmh = gustInterp !== null ? Math.round(gustInterp) : null;
+      const windSpeedKmh = speedInterp !== null ? Math.round(speedInterp) : null;
+      const visibilityM = visInterp !== null ? Math.round(visInterp) : null;
+      const cloudCoverPct = cloudInterp !== null ? Math.round(cloudInterp) : null;
+      const tempC = tempInterp !== null ? round1(tempInterp) : null;
+      const windCompass = windDirDeg !== null ? degreesToDutchCompass(windDirDeg) : '';
+
+      const slotIdx = Math.min(slotSummaries.length - 1, Math.floor(k / 4));
+      const parentSlot = slotSummaries[slotIdx];
+      const dryRatio =
+        parentSlot && parentSlot.reportingCount > 0
+          ? parentSlot.dryCount / parentSlot.reportingCount
+          : null;
+
+      const fw = computeFireworksScoreV5({
+        mm: precipMmH,
+        dryRatio,
+        gustKmh: windGustKmh,
+        windSpeedKmh,
+        visibilityM,
+      });
+
+      timeline.push({
+        index: k,
+        hourOffset,
+        timeLabel,
+        isMidnight: k === 40,
+        utcMs: baseUtc + k * 15 * 60 * 1000,
+        precipMmH,
+        windGustKmh,
+        windSpeedKmh,
+        visibilityM,
+        cloudCoverPct,
+        tempC,
+        windDirDeg,
+        windCompass,
+        score: fw.score,
+        scoreLabel: fw.label,
+        scoreTier: fw.level,
+        shortReason: fw.shortReason,
+      });
+    }
+    return timeline;
+  }
+
+  function buildMinutely15Consensus(series15m, models, useWeights) {
+    if (!series15m || typeof series15m !== 'object') return [];
+    const weightById = new Map(models.map((m) => [m.id, m.weight]));
+    const keys = Object.keys(series15m).filter((k) => Array.isArray(series15m[k]));
+    if (keys.length === 0) return [];
+
+    return CONFIG.minutely15Slots.map((slot15, idx) => {
+      let weightedSum = 0;
+      let weightSum = 0;
+      for (const id of keys) {
+        const pt = series15m[id][idx];
+        const mmPerHour = pt ? toFiniteMm(pt.mmPerHour) : null;
+        if (mmPerHour !== null) {
+          const w = useWeights ? (weightById.get(id) || 1) : 1;
+          weightedSum += mmPerHour * w;
+          weightSum += w;
+        }
+      }
+      const mmPerHour = weightSum > 0 ? round2(weightedSum / weightSum) : null;
+      return {
+        index: slot15.index,
+        timeLabel: slot15.timeLabel,
+        label: slot15.label,
+        isHour: slot15.isHour,
+        isMidnight: slot15.isMidnight,
+        mmPerHour,
+        intensity: describeRainIntensity(mmPerHour),
+      };
+    });
+  }
+
+  function computeConsensus(
+    modelSeries = {},
+    models = CONFIG.models,
+    slots = CONFIG.slots,
+    mode = 'weighted',
+    series15m = null,
+    radarData = null,
+    safetySlots = null
+  ) {
+    const useWeights = mode !== 'simple';
+    const sortedModels = models.slice().sort((a, b) => b.weight - a.weight);
+    const duplicateIds = findDuplicateModelIds(sortedModels, modelSeries);
+
+    const modelStats = new Map();
+    for (const m of sortedModels) {
+      modelStats.set(m.id, { hasAnyData: false, hasMmData: false, allDry: true });
+    }
+
+    const radarBySlot = new Map();
+    if (radarData && radarData.inWindow && Array.isArray(radarData.points)) {
+      for (const pt of radarData.points) {
+        for (let sIdx = 0; sIdx < slots.length; sIdx++) {
+          if (pt.utcMs >= slots[sIdx].startUtcMs && pt.utcMs < slots[sIdx].endUtcMs) {
+            if (!radarBySlot.has(sIdx)) radarBySlot.set(sIdx, []);
+            radarBySlot.get(sIdx).push(pt.mmPerHour);
+            break;
+          }
+        }
+      }
+    }
+
+    const slotSummaries = slots.map((slot, idx) => {
+      let mmWeightedSum = 0;
+      let mmWeightSum = 0;
+      let dryWeightSum = 0;
+      let dryCount = 0;
+      let reportingCount = 0;
+      const mmValues = [];
+      const mmPairs = [];
+      let probWeightedSum = 0;
+      let probWeightSum = 0;
+
+      const byModel = sortedModels.map((m) => {
+        const series = modelSeries && modelSeries[m.id];
+        const point = Array.isArray(series) ? series[idx] : null;
+        const mm = point ? toFiniteMm(point.mm) : null;
+        const prob = point ? toFiniteProb(point.prob) : null;
+        const isDuplicate = duplicateIds.has(m.id);
+
+        const w = useWeights ? m.weight : 1;
+        const stat = modelStats.get(m.id);
+
+        if (!isDuplicate) {
+          if (mm !== null || prob !== null) stat.hasAnyData = true;
+          if (mm !== null) {
+            stat.hasMmData = true;
+            if (mm >= DRY_THRESHOLD_MM) stat.allDry = false;
+            mmWeightedSum += mm * w;
+            mmWeightSum += w;
+            mmValues.push(mm);
+            mmPairs.push({ value: mm, weight: w });
+            reportingCount++;
+            if (mm < DRY_THRESHOLD_MM) {
+              dryCount++;
+              dryWeightSum += w;
+            }
+          }
+          if (prob !== null) {
+            probWeightedSum += prob * w;
+            probWeightSum += w;
+          }
+        }
+
+        return { id: m.id, name: m.name, provider: m.provider, resolution: m.resolution, weight: m.weight, tier: m.tier, mm, prob, isDuplicate };
+      });
+
+      const radarSlotVals = radarBySlot.get(idx);
+      if (radarSlotVals && radarSlotVals.length > 0) {
+        const radarAvg = radarSlotVals.reduce((a, b) => a + b, 0) / radarSlotVals.length;
+        const radarW = useWeights ? 4.0 : 1;
+        mmWeightedSum += radarAvg * radarW;
+        mmWeightSum += radarW;
+        if (radarAvg < DRY_THRESHOLD_MM) {
+          dryWeightSum += radarW;
+        }
+        mmPairs.push({ value: radarAvg, weight: radarW });
+      }
+
+      const weightedMeanMm = mmWeightSum > 0 ? mmWeightedSum / mmWeightSum : null;
+      const weightedMedianMm = mmPairs.length > 0 ? computeWeightedMedian(mmPairs) : null;
+      const weightedDryFraction = mmWeightSum > 0 ? dryWeightSum / mmWeightSum : 0;
+
+      let mm = null;
+      if (weightedMeanMm !== null && weightedMedianMm !== null) {
+        mm =
+          weightedDryFraction >= OUTLIER_DRY_RATIO
+            ? round2(0.8 * weightedMedianMm + 0.2 * weightedMeanMm)
+            : round2(0.65 * weightedMedianMm + 0.35 * weightedMeanMm);
+      }
+
+      const ensembleRainPct = mmWeightSum > 0 ? Math.round((1 - weightedDryFraction) * 100) : null;
+      let prob = null;
+      if (probWeightSum > 0 && ensembleRainPct !== null) {
+        prob = Math.round(0.5 * (probWeightedSum / probWeightSum) + 0.5 * ensembleRainPct);
+      } else if (probWeightSum > 0) {
+        prob = Math.round(probWeightedSum / probWeightSum);
+      } else if (ensembleRainPct !== null) {
+        prob = ensembleRainPct;
+      }
+      if (prob !== null && mm !== null && mm < 0.05 && weightedDryFraction >= OUTLIER_DRY_RATIO) {
+        prob = Math.min(prob, ensembleRainPct !== null ? ensembleRainPct : 20, 20);
+      }
+
+      const safety = Array.isArray(safetySlots) ? safetySlots[idx] : null;
+      const gustKmh = safety && Number.isFinite(safety.gustKmh) ? safety.gustKmh : null;
+      const windSpeedKmh = safety && Number.isFinite(safety.windSpeedKmh) ? safety.windSpeedKmh : null;
+      const visibilityM = safety && Number.isFinite(safety.visibilityM) ? safety.visibilityM : null;
+      const cloudCover = safety && Number.isFinite(safety.cloudCover) ? safety.cloudCover : null;
+      const tempC = safety && Number.isFinite(safety.tempC) ? round1(safety.tempC) : null;
+      const windDirDeg =
+        safety && Number.isFinite(safety.windDirDeg)
+          ? Math.round(((safety.windDirDeg % 360) + 360) % 360) % 360
+          : null;
+      const windCompass = windDirDeg !== null ? degreesToDutchCompass(windDirDeg) : '';
+
+      const fireworks =
+        mm !== null
+          ? computeFireworksScoreV5({
+              mm,
+              dryRatio: reportingCount > 0 ? dryCount / reportingCount : null,
+              gustKmh,
+              windSpeedKmh,
+              visibilityM,
+            })
+          : null;
+
+      return {
+        index: slot.index,
+        label: slot.label,
+        shortLabel: slot.shortLabel,
+        startHour: slot.startHour,
+        endHour: slot.endHour,
+        startUtcMs: slot.startUtcMs,
+        endUtcMs: slot.endUtcMs,
+        isMidnight: slot.isMidnight,
+        mm,
+        meanMm: weightedMeanMm !== null ? round2(weightedMeanMm) : null,
+        weightedMedianMm: weightedMedianMm !== null ? round2(weightedMedianMm) : null,
+        p25Mm: computePercentile(mmValues, 0.25),
+        medianMm: computePercentile(mmValues, 0.5),
+        p75Mm: computePercentile(mmValues, 0.75),
+        maxMm: mmValues.length > 0 ? round2(Math.max(...mmValues)) : null,
+        minMm: mmValues.length > 0 ? round2(Math.min(...mmValues)) : null,
+        intensity: describeRainIntensity(mm),
+        prob,
+        ensembleRainPct,
+        dryCount,
+        reportingCount,
+        gustKmh,
+        windSpeedKmh,
+        visibilityM,
+        cloudCover,
+        tempC,
+        windDirDeg,
+        windCompass,
+        fireworks,
+        status: classifySlot(mm, weightedDryFraction),
+        byModel,
+      };
+    });
+
+    let activeModels = 0;
+    let dryModelsCount = 0;
+    for (const stat of modelStats.values()) {
+      if (stat.hasAnyData) activeModels++;
+      if (stat.hasMmData && stat.allDry) dryModelsCount++;
+    }
+
+    const reportingSlots = slotSummaries.filter((s) => s.reportingCount > 0);
+    const totalMm = round2(reportingSlots.reduce((acc, s) => acc + s.mm, 0));
+    const peakMm = reportingSlots.length > 0 ? round2(Math.max(...reportingSlots.map((s) => s.mm))) : 0;
+    const minutely15 = buildMinutely15Consensus(series15m, sortedModels, useWeights);
+    const quarterTimeline = buildQuarterTimeline(slotSummaries, minutely15, slots);
+
+    return {
+      mode: useWeights ? 'weighted' : 'simple',
+      activeModels,
+      totalModels: models.length - duplicateIds.size,
+      deduplicatedCount: duplicateIds.size,
+      slots: slotSummaries,
+      minutely15,
+      quarterTimeline,
+      radar: radarData && radarData.inWindow ? radarData : null,
+      overall: {
+        totalMm,
+        peakMm,
+        dryModelsCount,
+      },
+    };
+  }
+
+  return {
+    CONFIG,
+    buildGridCoordinates,
+    degreesToDutchCompass,
+    computeCircularMeanDeg,
+    normalizeOpenMeteo,
+    normalizeOpenMeteo15m,
+    normalizeOpenMeteoSafety,
+    mergeSafetySlots,
+    normalizeSpatialGrid,
+    normalizeBrightSky,
+    normalizeBrightSkyWind,
+    normalizeMetNorway,
+    parseBuienradarRaintext,
+    computeFireworksScoreV5,
+    evaluateSafetyAlert,
+    getTimeAwareWindow,
+    describeRainIntensity,
+    computeConsensus,
+  };
+})();
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.WeatherEngine = {
+    CONFIG,
+    buildGridCoordinates,
+    degreesToDutchCompass,
+    computeCircularMeanDeg,
+    normalizeOpenMeteo,
+    normalizeOpenMeteo15m,
+    normalizeOpenMeteoSafety,
+    mergeSafetySlots,
+    normalizeSpatialGrid,
+    normalizeBrightSky,
+    normalizeBrightSkyWind,
+    normalizeMetNorway,
+    parseBuienradarRaintext,
+    computeFireworksScoreV5,
+    evaluateSafetyAlert,
+    getTimeAwareWindow,
+    describeRainIntensity,
+    computeConsensus,
+  };
+}
+})();
+
+// === src/api.js ===
+(() => {
+'use strict';
+const WeatherAPI = (() => {
+  const OPEN_METEO_MODELS = [
+    'icon_d2',
+    'icon_eu',
+    'knmi_harmonie_arome_netherlands',
+    'dmi_harmonie_arome_europe',
+    'meteofrance_arome_france',
+    'ecmwf_ifs025',
+    'ecmwf_aifs025_single',
+    'gfs_seamless',
+    'meteofrance_arpege_europe',
+    'ukmo_seamless',
+    'gem_seamless',
+    'cma_grapes_global',
+  ];
+
+  const OPEN_METEO_15M_MODELS = [
+    'icon_d2',
+    'knmi_harmonie_arome_netherlands',
+  ];
+
+  function isHttpOrigin(protocolOverride) {
+    const proto =
+      typeof protocolOverride === 'string'
+        ? protocolOverride
+        : typeof globalThis !== 'undefined' &&
+            globalThis.location &&
+            typeof globalThis.location.protocol === 'string'
+          ? globalThis.location.protocol
+          : '';
+    return proto === 'http:' || proto === 'https:';
+  }
+
+  function buildGridUrl(lat, lon) {
+    const engine = typeof globalThis !== 'undefined' ? globalThis.WeatherEngine : null;
+    const coords =
+      engine && typeof engine.buildGridCoordinates === 'function'
+        ? engine.buildGridCoordinates(lat, lon)
+        : null;
+    if (!coords) return null;
+    return (
+      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lats.join(',')}` +
+      `&longitude=${coords.lons.join(',')}` +
+      `&hourly=precipitation,cloud_cover&minutely_15=precipitation` +
+      `&models=icon_d2,knmi_harmonie_arome_netherlands&timezone=Europe%2FBerlin&forecast_days=3`
+    );
+  }
+
+  function buildUrls(lat, lon, protocolOverride) {
+    const viaProxy = isHttpOrigin(protocolOverride);
+    return {
+      open_meteo:
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&hourly=precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility,cloud_cover,temperature_2m` +
+        `&models=${OPEN_METEO_MODELS.join(',')}` +
+        `&timezone=Europe%2FBerlin&forecast_days=3`,
+      open_meteo_15m:
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&minutely_15=precipitation` +
+        `&models=${OPEN_METEO_15M_MODELS.join(',')}` +
+        `&timezone=Europe%2FBerlin&forecast_days=3`,
+      open_meteo_grid: buildGridUrl(lat, lon),
+      bright_sky:
+        `https://api.brightsky.dev/weather?lat=${lat}&lon=${lon}` +
+        `&date=2026-12-31&last_date=2027-01-02&tz=Europe/Berlin`,
+      met_no: viaProxy
+        ? '/api/metno'
+        : `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,
+      met_no_direct: `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,
+      radar: viaProxy ? '/api/radar' : null,
+      rainviewer: 'https://api.rainviewer.com/public/weather-maps.json',
+    };
+  }
+
+  const API_URLS = buildUrls(52.30038, 7.13223, '');
+
+  function getEngine() {
+    if (typeof globalThis !== 'undefined' && globalThis.WeatherEngine) {
+      return globalThis.WeatherEngine;
+    }
+    throw new Error('WeatherEngine is niet geladen');
+  }
+
+  function hasAnyData(series) {
+    return (
+      Array.isArray(series) &&
+      series.some(
+        (slot) =>
+          slot !== null &&
+          slot !== undefined &&
+          ((typeof slot.mm === 'number' && !Number.isNaN(slot.mm)) ||
+            (typeof slot.prob === 'number' && !Number.isNaN(slot.prob)))
+      )
+    );
+  }
+
+  function countValid15mPoints(series) {
+    if (!Array.isArray(series)) return 0;
+    let count = 0;
+    for (const pt of series) {
+      if (pt && typeof pt.mmPerHour === 'number' && Number.isFinite(pt.mmPerHour)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  async function fetchWithTimeout(url, fetchImpl, timeoutMs, asText = false) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetchImpl(url, { signal: controller.signal });
+      if (!response || !response.ok) {
+        const status = response ? response.status : 'onbekend';
+        throw new Error(`HTTP ${status}`);
+      }
+      return asText ? await response.text() : await response.json();
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error(`Timeout na ${timeoutMs}ms`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchAllSources(fetchImpl = globalThis.fetch, timeoutMs = 8000, options = {}) {
+    const engine = getEngine();
+    const {
+      CONFIG,
+      normalizeOpenMeteo,
+      normalizeOpenMeteo15m,
+      normalizeOpenMeteoSafety,
+      normalizeSpatialGrid,
+      normalizeBrightSky,
+      normalizeBrightSkyWind,
+      mergeSafetySlots,
+      normalizeMetNorway,
+      parseBuienradarRaintext,
+    } = engine;
+    const slots = CONFIG.slots;
+    const slots15m = CONFIG.minutely15Slots;
+    const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+    const urls = buildUrls(CONFIG.lat, CONFIG.lon, options.protocol);
+
+    const sources = [
+      {
+        id: 'open_meteo',
+        name: 'Open-Meteo (12 modellen)',
+        kind: 'hourly_om',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.open_meteo, fetchImpl, timeoutMs, false);
+          return {
+            normalized: normalizeOpenMeteo(json, slots),
+            safetySlots: normalizeOpenMeteoSafety ? normalizeOpenMeteoSafety(json, slots) : null,
+          };
+        },
+      },
+      {
+        id: 'open_meteo_15m',
+        name: 'Open-Meteo 15-min',
+        kind: 'minutely15',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.open_meteo_15m, fetchImpl, timeoutMs, false);
+          return { normalized: normalizeOpenMeteo15m(json, slots15m) };
+        },
+      },
+      {
+        id: 'bright_sky',
+        name: 'Bright Sky (DWD MOSMIX)',
+        kind: 'hourly',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.bright_sky, fetchImpl, timeoutMs, false);
+          return {
+            normalized: { dwd_mosmix: normalizeBrightSky(json, slots) },
+            brightSkyWind: normalizeBrightSkyWind ? normalizeBrightSkyWind(json, slots) : null,
+          };
+        },
+      },
+      {
+        id: 'met_no',
+        name: 'MET Norway (Yr.no)',
+        kind: 'hourly',
+        run: async () => {
+          let json;
+          if (urls.met_no === '/api/metno') {
+            try {
+              json = await fetchWithTimeout(urls.met_no, fetchImpl, timeoutMs, false);
+            } catch {
+              json = await fetchWithTimeout(urls.met_no_direct, fetchImpl, timeoutMs, false);
+            }
+          } else {
+            json = await fetchWithTimeout(urls.met_no, fetchImpl, timeoutMs, false);
+          }
+          return { normalized: { met_no: normalizeMetNorway(json, slots) } };
+        },
+      },
+    ];
+
+    if (urls.open_meteo_grid && options.includeGrid !== false) {
+      sources.push({
+        id: 'open_meteo_grid',
+        name: 'ICON-D2 Kaartgrid',
+        kind: 'grid',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.open_meteo_grid, fetchImpl, timeoutMs, false);
+          return {
+            spatialGrid: normalizeSpatialGrid
+              ? normalizeSpatialGrid(json, slots, slots15m)
+              : null,
+          };
+        },
+      });
+    }
+
+    if (urls.rainviewer && options.includeRainViewer !== false) {
+      sources.push({
+        id: 'rainviewer',
+        name: 'RainViewer Live',
+        kind: 'rainviewer',
+        run: async () => {
+          const json = await fetchWithTimeout(urls.rainviewer, fetchImpl, Math.min(timeoutMs, 5000), false);
+          const host = json && typeof json.host === 'string' ? json.host : 'https://tilecache.rainviewer.com';
+          const past =
+            json && json.radar && Array.isArray(json.radar.past)
+              ? json.radar.past
+                  .filter((f) => f && Number.isFinite(f.time) && typeof f.path === 'string')
+                  .map((f) => ({ timeMs: f.time * 1000, path: f.path }))
+              : [];
+          return { rainviewer: { host, past } };
+        },
+      });
+    }
+
+    if (urls.radar) {
+      sources.push({
+        id: 'buienradar_5m',
+        name: 'Buienradar 5-min',
+        kind: 'radar',
+        run: async () => {
+          const text = await fetchWithTimeout(urls.radar, fetchImpl, Math.min(timeoutMs, 5000), true);
+          return {
+            radarData: parseBuienradarRaintext ? parseBuienradarRaintext(text, nowMs, slots) : null,
+          };
+        },
+      });
+    }
+
+    const settled = await Promise.allSettled(sources.map((s) => s.run()));
+
+    const modelSeries = {};
+    let series15m = null;
+    let omSafetySlots = null;
+    let brightSkyWind = null;
+    let radarData = null;
+    let spatialGrid = null;
+    let rainviewer = null;
+    const sourceStatus = [];
+
+    settled.forEach((result, index) => {
+      const source = sources[index];
+      if (result.status === 'fulfilled') {
+        const val = result.value || {};
+        if (source.kind === 'minutely15') {
+          const normalized = val.normalized || {};
+          series15m = normalized;
+          let activeCount = 0;
+          let maxPoints = 0;
+          for (const series of Object.values(normalized)) {
+            const validPoints = countValid15mPoints(series);
+            if (validPoints > 0) activeCount += 1;
+            if (validPoints > maxPoints) maxPoints = validPoints;
+          }
+          sourceStatus.push({ id: source.id, name: source.name, ok: true, modelCount: activeCount, pointCount: maxPoints });
+        } else if (source.kind === 'grid') {
+          spatialGrid = val.spatialGrid || null;
+          sourceStatus.push({ id: source.id, name: source.name, ok: Boolean(spatialGrid), modelCount: spatialGrid ? 1 : 0 });
+        } else if (source.kind === 'rainviewer') {
+          rainviewer = val.rainviewer || null;
+          sourceStatus.push({ id: source.id, name: source.name, ok: Boolean(rainviewer), modelCount: rainviewer && rainviewer.past.length > 0 ? 1 : 0 });
+        } else if (source.kind === 'radar') {
+          radarData = val.radarData || null;
+          sourceStatus.push({
+            id: source.id,
+            name: source.name,
+            ok: Boolean(radarData),
+            modelCount: radarData && radarData.inWindow ? 1 : 0,
+            pointCount: radarData && Array.isArray(radarData.points) ? radarData.points.length : 0,
+          });
+        } else {
+          const normalized = val.normalized || {};
+          if (source.kind === 'hourly_om' && val.safetySlots) {
+            omSafetySlots = val.safetySlots;
+          }
+          if (source.id === 'bright_sky' && val.brightSkyWind) {
+            brightSkyWind = val.brightSkyWind;
+          }
+          let activeCount = 0;
+          for (const [modelId, series] of Object.entries(normalized)) {
+            modelSeries[modelId] = series;
+            if (hasAnyData(series)) activeCount += 1;
+          }
+          sourceStatus.push({ id: source.id, name: source.name, ok: true, modelCount: activeCount });
+        }
+      } else {
+        const reason = result.reason;
+        const entry = {
+          id: source.id,
+          name: source.name,
+          ok: false,
+          modelCount: 0,
+          error: reason && reason.message ? reason.message : String(reason),
+        };
+        if (source.kind === 'minutely15' || source.kind === 'radar') entry.pointCount = 0;
+        sourceStatus.push(entry);
+      }
+    });
+
+    let safetySlots = omSafetySlots;
+    if ((omSafetySlots || brightSkyWind) && typeof mergeSafetySlots === 'function') {
+      safetySlots = mergeSafetySlots(omSafetySlots, brightSkyWind, slots);
+    }
+
+    return {
+      modelSeries,
+      series15m,
+      safetySlots,
+      radarData,
+      spatialGrid,
+      rainviewer,
+      sourceStatus,
+      fetchedAt: new Date(nowMs),
+    };
+  }
+
+  return { fetchAllSources, API_URLS, buildUrls };
+})();
+
+const { fetchAllSources, API_URLS, buildUrls } = WeatherAPI;
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.WeatherAPI = WeatherAPI;
+}
+})();
+
+// === src/weather-map.js ===
+(() => {
+'use strict';
+(() => {
+  'use strict';
+
+  const CENTER_LAT = 52.30038;
+  const CENTER_LON = 7.13223;
+  const ZOOM = 9;
+  const TILE_SIZE = 256;
+  const PLAY_INTERVAL_MS = 450;
+
+  const REGIONAL_CITIES = [
+    { name: 'Nordhorn', lat: 52.435, lon: 7.068 },
+    { name: 'Oldenzaal', lat: 52.313, lon: 6.929 },
+    { name: 'Enschede', lat: 52.221, lon: 6.893 },
+    { name: 'Gronau', lat: 52.212, lon: 7.041 },
+    { name: 'Rheine', lat: 52.28, lon: 7.441 },
+  ];
+
+  const COMPASS_FULL_NL = {
+    N: 'Noordenwind',
+    NO: 'Noordoostenwind',
+    O: 'Oostenwind',
+    ZO: 'Zuidoostenwind',
+    Z: 'Zuidenwind',
+    ZW: 'Zuidwestenwind',
+    W: 'Westenwind',
+    NW: 'Noordwestenwind',
+  };
+
+  const COMPASS_OPPOSITE = {
+    N: 'Z',
+    NO: 'ZW',
+    O: 'W',
+    ZO: 'NW',
+    Z: 'N',
+    ZW: 'NO',
+    W: 'O',
+    NW: 'ZO',
+  };
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function isHttpOrigin() {
+    const proto =
+      typeof globalThis !== 'undefined' &&
+      globalThis.location &&
+      typeof globalThis.location.protocol === 'string'
+        ? globalThis.location.protocol
+        : '';
+    return proto === 'http:' || proto === 'https:';
+  }
+
+  // Esri World_Imagery satellite basemap (watermark-free, zero API keys, zero baked-in text).
+  // On http:/https: uses Nginx cached /api/tiles/{z}/{x}/{y} with automatic direct Esri + OSM fallback.
+  function getBasemapTileUrl(z, tx, ty) {
+    if (isHttpOrigin()) {
+      return `/api/tiles/${z}/${tx}/${ty}`;
+    }
+    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+  }
+
+  function getDirectEsriUrl(z, tx, ty) {
+    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+  }
+
+  function getOsmFallbackUrl(z, tx, ty) {
+    return `https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+  }
+
+  function latLonToWorldPx(lat, lon, zoom = ZOOM) {
+    const scale = TILE_SIZE * Math.pow(2, zoom);
+    const x = ((lon + 180) / 360) * scale;
+    const sinLat = Math.sin((lat * Math.PI) / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+    return { x, y };
+  }
+
+  function worldPxToLatLon(wx, wy, zoom = ZOOM) {
+    const scale = TILE_SIZE * Math.pow(2, zoom);
+    const lon = (wx / scale) * 360 - 180;
+    const n = Math.PI - (2 * Math.PI * wy) / scale;
+    const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat, lon };
+  }
+
+  function sampleBilinear(values, rows, cols, u, v) {
+    if (!Array.isArray(values) || values.length < rows * cols) return 0;
+    const gx = clamp(u, 0, 1) * (cols - 1);
+    const gy = clamp(v, 0, 1) * (rows - 1);
+    const x0 = Math.floor(gx);
+    const y0 = Math.floor(gy);
+    const x1 = Math.min(cols - 1, x0 + 1);
+    const y1 = Math.min(rows - 1, y0 + 1);
+    const fx = gx - x0;
+    const fy = gy - y0;
+
+    const v00 = Number(values[y0 * cols + x0]) || 0;
+    const v10 = Number(values[y0 * cols + x1]) || 0;
+    const v01 = Number(values[y1 * cols + x0]) || 0;
+    const v11 = Number(values[y1 * cols + x1]) || 0;
+
+    return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
+  }
+
+  function cubicCatmullRom(p0, p1, p2, p3, t) {
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return (
+      0.5 *
+      (2 * p1 +
+        (-p0 + p2) * t +
+        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+        (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+    );
+  }
+
+  /**
+   * Smooth bicubic (Catmull-Rom) 2D interpolation clamped to >= 0 so rain & cloud bands
+   * look organic and never show boxy grid edges.
+   */
+  function sampleBicubic(values, rows, cols, u, v) {
+    if (!Array.isArray(values) || values.length < rows * cols) return 0;
+    if (rows < 4 || cols < 4) return sampleBilinear(values, rows, cols, u, v);
+
+    const gx = clamp(u, 0, 1) * (cols - 1);
+    const gy = clamp(v, 0, 1) * (rows - 1);
+    const x1 = Math.floor(gx);
+    const y1 = Math.floor(gy);
+    const fx = gx - x1;
+    const fy = gy - y1;
+
+    const get = (r, c) => {
+      const cr = clamp(r, 0, rows - 1);
+      const cc = clamp(c, 0, cols - 1);
+      return Number(values[cr * cols + cc]) || 0;
+    };
+
+    const rowVals = [0, 0, 0, 0];
+    for (let j = -1; j <= 2; j++) {
+      const r = y1 + j;
+      rowVals[j + 1] = cubicCatmullRom(
+        get(r, x1 - 1),
+        get(r, x1),
+        get(r, x1 + 1),
+        get(r, x1 + 2),
+        fx
+      );
+    }
+
+    const res = cubicCatmullRom(rowVals[0], rowVals[1], rowVals[2], rowVals[3], fy);
+    return Number.isFinite(res) && res > 0 ? res : 0;
+  }
+
+  /**
+   * Vivid Apple Weather / Buienradar rain colormap tuned for dark satellite imagery:
+   * bright cyan (#38bdf8) -> saturated royal blue (#2563eb) -> vivid violet (#a855f7) -> magenta (#ec4899),
+   * with a smooth alpha fade-in from 0.02 to 0.25 mm/u (no harsh edges).
+   */
+  function rainColorRgba(mmH) {
+    if (!Number.isFinite(mmH) || mmH < 0.02) return null;
+    if (mmH < 0.25) {
+      const t = (mmH - 0.02) / 0.23;
+      const alpha = Math.round(t * t * 145);
+      return alpha > 2 ? [56, 189, 248, alpha] : null;
+    }
+    if (mmH < 1.2) {
+      const t = (mmH - 0.25) / 0.95;
+      return [
+        Math.round(56 + (37 - 56) * t),
+        Math.round(189 + (99 - 189) * t),
+        Math.round(248 + (235 - 248) * t),
+        Math.round(145 + t * 65),
+      ];
+    }
+    if (mmH < 3.5) {
+      const t = (mmH - 1.2) / 2.3;
+      return [
+        Math.round(37 + (168 - 37) * t),
+        Math.round(99 + (85 - 99) * t),
+        Math.round(235 + (247 - 235) * t),
+        Math.round(210 + t * 25),
+      ];
+    }
+    return [236, 72, 153, 240];
+  }
+
+  function findLiveRainViewerFrame(rainviewer, targetUtcMs) {
+    if (!rainviewer || !Array.isArray(rainviewer.past) || !Number.isFinite(targetUtcMs)) {
+      return null;
+    }
+    let best = null;
+    let bestDiff = Infinity;
+    for (const f of rainviewer.past) {
+      if (!f || !Number.isFinite(f.timeMs) || !f.path) continue;
+      const diff = Math.abs(f.timeMs - targetUtcMs);
+      if (diff <= 15 * 60 * 1000 && diff < bestDiff) {
+        bestDiff = diff;
+        best = f;
+      }
+    }
+    return best;
+  }
+
+  function render(container, data, options = {}) {
+    const noop = { setIndex() {}, setPlaying() {}, destroy() {} };
+    if (!container) return noop;
+
+    const spatialGrid = data && data.spatialGrid ? data.spatialGrid : null;
+    const rainviewer = data && data.rainviewer ? data.rainviewer : null;
+    const onSelectIndex = typeof options.onSelectIndex === 'function' ? options.onSelectIndex : null;
+    const getQuarterMeta = typeof options.getQuarterMeta === 'function' ? options.getQuarterMeta : null;
+
+    let currentIdx = clamp(Number.isInteger(options.initialIndex) ? options.initialIndex : 40, 0, 48);
+    let playing = false;
+    let playTimer = null;
+    const tileCache = new Map();
+    let offscreenCanvas = null;
+
+    const centerWorld = latLonToWorldPx(CENTER_LAT, CENTER_LON, ZOOM);
+
+    container.innerHTML = `
+      <div class="wmap-bar">
+        <button type="button" class="wmap-play-btn" data-wmap-play aria-label="Speel avond af">
+          <span data-wmap-play-icon>▶</span>
+        </button>
+        <div class="wmap-readout" data-wmap-readout aria-live="polite">00:00 🎆</div>
+        <span class="wmap-source-tag" data-wmap-source>Verwachting</span>
+      </div>
+      <div class="wmap-stage" data-wmap-stage>
+        <div class="wmap-tiles" data-wmap-tiles aria-hidden="true"></div>
+        <div class="wmap-rv-tiles" data-wmap-rv-tiles aria-hidden="true"></div>
+        <canvas class="wmap-canvas" data-wmap-canvas width="360" height="210"></canvas>
+        <div class="wmap-vignette" aria-hidden="true"></div>
+        <div class="wmap-cities" data-wmap-cities aria-hidden="true"></div>
+        <div class="wmap-pin" aria-label="Landal Bad Bentheim">
+          <span class="wmap-pin-dot"></span>
+          <span class="wmap-pin-label">Bad Bentheim</span>
+        </div>
+        <div class="wmap-legend" aria-hidden="true">
+          <span class="wmap-leg-cloud">Wolken</span>
+          <span class="wmap-leg-grad"></span>
+          <span>Licht · Regen · Hard</span>
+        </div>
+        <div class="wmap-wind-pill" data-wmap-wind hidden><svg class="wmap-wind-arrow" data-wmap-wind-arrow viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l4.5 11L8 10.5 3.5 13 8 2z" fill="currentColor"/></svg><span data-wmap-wind-label></span></div>
+      </div>
+    `;
+
+    const playBtn = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-play]') : null;
+    const playIcon = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-play-icon]') : null;
+    const readoutEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-readout]') : null;
+    const sourceEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-source]') : null;
+    const stageEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-stage]') : null;
+    const tilesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-tiles]') : null;
+    const rvTilesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-rv-tiles]') : null;
+    const canvasEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-canvas]') : null;
+    const citiesEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-cities]') : null;
+    const windPillEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-wind]') : null;
+    const windArrowEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-wind-arrow]') : null;
+    const windLabelEl = typeof container.querySelector === 'function' ? container.querySelector('[data-wmap-wind-label]') : null;
+
+    function getStageSize() {
+      if (stageEl && typeof stageEl.getBoundingClientRect === 'function') {
+        const r = stageEl.getBoundingClientRect();
+        if (r && r.width > 40 && r.height > 40) {
+          return { w: Math.round(r.width), h: Math.round(r.height) };
+        }
+      }
+      return { w: 460, h: 224 };
+    }
+
+    function buildBasemapTiles() {
+      if (!tilesEl) return;
+      const { w, h } = getStageSize();
+      const topLeftX = centerWorld.x - w / 2;
+      const topLeftY = centerWorld.y - h / 2;
+
+      const minTx = Math.floor(topLeftX / TILE_SIZE);
+      const maxTx = Math.floor((topLeftX + w) / TILE_SIZE);
+      const minTy = Math.floor(topLeftY / TILE_SIZE);
+      const maxTy = Math.floor((topLeftY + h) / TILE_SIZE);
+
+      const parts = [];
+      for (let ty = minTy; ty <= maxTy; ty++) {
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          const left = Math.round(tx * TILE_SIZE - topLeftX);
+          const top = Math.round(ty * TILE_SIZE - topLeftY);
+          const primaryUrl = getBasemapTileUrl(ZOOM, tx, ty);
+          const esriDirect = getDirectEsriUrl(ZOOM, tx, ty);
+          const osmFallback = getOsmFallbackUrl(ZOOM, tx, ty);
+          parts.push(
+            `<img class="wmap-tile" src="${primaryUrl}" data-fb1="${esriDirect}" data-fb2="${osmFallback}" ` +
+              `alt="" width="${TILE_SIZE}" height="${TILE_SIZE}" ` +
+              `style="left:${left}px;top:${top}px" loading="lazy" decoding="async">`
+          );
+        }
+      }
+      tilesEl.innerHTML = parts.join('');
+
+      // Attach clean fallback chain: /api/tiles -> Esri direct -> OSM dark-filter -> hide (dark canvas fallback)
+      if (typeof tilesEl.querySelectorAll === 'function') {
+        const imgs = tilesEl.querySelectorAll('img.wmap-tile');
+        for (let i = 0; i < imgs.length; i++) {
+          const img = imgs[i];
+          img.addEventListener('error', () => {
+            const step = Number(img.dataset.errStep || 0);
+            if (step === 0 && img.dataset.fb1 && img.src !== img.dataset.fb1) {
+              img.dataset.errStep = '1';
+              img.src = img.dataset.fb1;
+            } else if (step <= 1 && img.dataset.fb2 && img.src !== img.dataset.fb2) {
+              img.dataset.errStep = '2';
+              img.classList.add('is-osm-dark');
+              img.src = img.dataset.fb2;
+            } else {
+              img.style.display = 'none';
+            }
+          });
+        }
+      }
+
+      if (citiesEl) {
+        const cityHtml = REGIONAL_CITIES.map((city) => {
+          const p = latLonToWorldPx(city.lat, city.lon, ZOOM);
+          const x = Math.round(p.x - topLeftX);
+          const y = Math.round(p.y - topLeftY);
+          if (x < 24 || x > w - 24 || y < 16 || y > h - 24) return '';
+          return `<span class="wmap-city" style="left:${x}px;top:${y}px"><span class="wmap-city-dot"></span>${escapeHtml(city.name)}</span>`;
+        }).join('');
+        citiesEl.innerHTML = cityHtml;
+      }
+    }
+
+    function renderRainViewerLayer(rvFrame) {
+      if (!rvTilesEl) return;
+      if (!rvFrame || !rainviewer || !rainviewer.host) {
+        rvTilesEl.innerHTML = '';
+        tileCache.delete('rv');
+        return;
+      }
+      const key = rvFrame.path;
+      if (tileCache.get('rv') === key) return;
+      tileCache.set('rv', key);
+
+      const { w, h } = getStageSize();
+      const topLeftX = centerWorld.x - w / 2;
+      const topLeftY = centerWorld.y - h / 2;
+      const minTx = Math.floor(topLeftX / TILE_SIZE);
+      const maxTx = Math.floor((topLeftX + w) / TILE_SIZE);
+      const minTy = Math.floor(topLeftY / TILE_SIZE);
+      const maxTy = Math.floor((topLeftY + h) / TILE_SIZE);
+
+      const parts = [];
+      for (let ty = minTy; ty <= maxTy; ty++) {
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          const left = Math.round(tx * TILE_SIZE - topLeftX);
+          const top = Math.round(ty * TILE_SIZE - topLeftY);
+          const url = `${rainviewer.host}${rvFrame.path}/256/${ZOOM}/${tx}/${ty}/2/1_1.png`;
+          parts.push(
+            `<img class="wmap-tile wmap-rv-tile" src="${escapeHtml(url)}" alt="" width="${TILE_SIZE}" height="${TILE_SIZE}" ` +
+              `style="left:${left}px;top:${top}px" decoding="async" onerror="this.style.display='none'">`
+          );
+        }
+      }
+      rvTilesEl.innerHTML = parts.join('');
+    }
+
+    function drawOverlayCanvas(idx, hasLiveRv, meta) {
+      if (!canvasEl || typeof canvasEl.getContext !== 'function') return;
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      const { w, h } = getStageSize();
+      // Main visible canvas at full stage resolution; offscreen grid buffer at smooth resolution
+      if (canvasEl.width !== w || canvasEl.height !== h) {
+        canvasEl.width = w;
+        canvasEl.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+
+      const frame =
+        spatialGrid && Array.isArray(spatialGrid.frames)
+          ? spatialGrid.frames[clamp(idx, 0, spatialGrid.frames.length - 1)]
+          : null;
+      if (!frame) return;
+
+      const cw = Math.max(160, Math.round(w / 2));
+      const ch = Math.max(96, Math.round(h / 2));
+      if (!offscreenCanvas && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        offscreenCanvas = document.createElement('canvas');
+      }
+      const targetCanvas = offscreenCanvas || canvasEl;
+      if (targetCanvas.width !== cw || targetCanvas.height !== ch) {
+        targetCanvas.width = cw;
+        targetCanvas.height = ch;
+      }
+      const octx = targetCanvas.getContext('2d');
+      if (!octx) return;
+
+      const pad = offscreenCanvas ? 12 : 0;
+      const drawW = w + pad * 2;
+      const drawH = h + pad * 2;
+      const img = octx.createImageData(cw, ch);
+      const buf = img.data;
+      const topLeftX = centerWorld.x - w / 2 - pad;
+      const topLeftY = centerWorld.y - h / 2 - pad;
+      const lonSpan = spatialGrid.lonEast - spatialGrid.lonWest || 1;
+      const latSpan = spatialGrid.latNorth - spatialGrid.latSouth || 1;
+
+      // Anchor center precipitation to the 14-model chart consensus so the map never looks dry
+      // at Bad Bentheim when the chart right below shows rain
+      const chartCenterMm = meta && Number.isFinite(meta.precipMmH) ? meta.precipMmH : 0;
+      const gridCenterMm = sampleBicubic(frame.precipMmH, spatialGrid.rows, spatialGrid.cols, 0.5, 0.5);
+      const rainDeficit = !hasLiveRv && chartCenterMm > gridCenterMm + 0.08 ? chartCenterMm - gridCenterMm : 0;
+
+      for (let py = 0; py < ch; py++) {
+        const wy = topLeftY + ((py + 0.5) / ch) * drawH;
+        const { lat } = worldPxToLatLon(centerWorld.x, wy, ZOOM);
+        const v = (spatialGrid.latNorth - lat) / latSpan;
+
+        for (let px = 0; px < cw; px++) {
+          const wx = topLeftX + ((px + 0.5) / cw) * drawW;
+          const { lon } = worldPxToLatLon(wx, wy, ZOOM);
+          const u = (lon - spatialGrid.lonWest) / lonSpan;
+
+          const cloud = sampleBicubic(frame.cloudPct, spatialGrid.rows, spatialGrid.cols, u, v);
+          let precip = hasLiveRv
+            ? 0
+            : sampleBicubic(frame.precipMmH, spatialGrid.rows, spatialGrid.cols, u, v);
+
+          if (rainDeficit > 0) {
+            // Smooth Gaussian rain patch centered gently around Bad Bentheim
+            const dx = (px / cw - 0.5) * 2.2;
+            const dy = (py / ch - 0.5) * 2.2;
+            const falloff = Math.exp(-(dx * dx + dy * dy) * 1.15);
+            precip += rainDeficit * falloff;
+          }
+
+          let r = 0;
+          let g = 0;
+          let b = 0;
+          let a = 0;
+
+          // Cool translucent cloud veil (clearly visible on dark satellite, max ~0.22 opacity)
+          if (cloud > 15) {
+            const ct = clamp((cloud - 15) / 85, 0, 1);
+            r = 219;
+            g = 234;
+            b = 254;
+            a = Math.round(ct * 56);
+          }
+
+          // Vivid Buienradar rain bands layered on top
+          const rainRgba = rainColorRgba(precip);
+          if (rainRgba) {
+            const ra = rainRgba[3] / 255;
+            const ca = a / 255;
+            const outA = ra + ca * (1 - ra);
+            if (outA > 0) {
+              r = Math.round((rainRgba[0] * ra + r * ca * (1 - ra)) / outA);
+              g = Math.round((rainRgba[1] * ra + g * ca * (1 - ra)) / outA);
+              b = Math.round((rainRgba[2] * ra + b * ca * (1 - ra)) / outA);
+              a = Math.round(outA * 255);
+            }
+          }
+
+          const off = (py * cw + px) * 4;
+          buf[off] = r;
+          buf[off + 1] = g;
+          buf[off + 2] = b;
+          buf[off + 3] = a;
+        }
+      }
+
+      octx.putImageData(img, 0, 0);
+
+      if (offscreenCanvas) {
+        ctx.save();
+        try {
+          ctx.filter = 'blur(8px)';
+        } catch {
+          // Graceful fallback if ctx.filter is unsupported
+        }
+        ctx.drawImage(offscreenCanvas, -pad, -pad, drawW, drawH);
+        ctx.restore();
+      }
+    }
+
+    function updateFrame(idx) {
+      currentIdx = clamp(Math.round(idx), 0, 48);
+      const frame =
+        spatialGrid && Array.isArray(spatialGrid.frames)
+          ? spatialGrid.frames[clamp(currentIdx, 0, spatialGrid.frames.length - 1)]
+          : null;
+
+      const meta = getQuarterMeta ? getQuarterMeta(currentIdx) : null;
+      const utcMs = frame ? frame.utcMs : meta ? meta.utcMs : null;
+      const rvFrame = findLiveRainViewerFrame(rainviewer, utcMs);
+      const hasLiveRv = Boolean(rvFrame);
+
+      renderRainViewerLayer(rvFrame);
+      drawOverlayCanvas(currentIdx, hasLiveRv, meta);
+
+      if (sourceEl) {
+        sourceEl.textContent = hasLiveRv ? 'Live radar' : 'Verwachting';
+        sourceEl.className = `wmap-source-tag${hasLiveRv ? ' is-live' : ''}`;
+      }
+
+      if (windPillEl) {
+        const windDirDeg = meta && Number.isFinite(meta.windDirDeg) ? meta.windDirDeg : null;
+        if (windDirDeg !== null) {
+          windPillEl.hidden = false;
+          const blowDeg = (((windDirDeg + 180) % 360) + 360) % 360;
+          const compass = meta && meta.windCompass ? String(meta.windCompass) : '';
+          if (windArrowEl && windArrowEl.style) {
+            windArrowEl.style.transform = `rotate(${Math.round(blowDeg)}deg)`;
+          }
+          if (windLabelEl) {
+            windLabelEl.textContent = compass;
+          }
+          const fullName = COMPASS_FULL_NL[compass] || `Wind ${compass}`;
+          const blowDir = COMPASS_OPPOSITE[compass] || '';
+          const desc = blowDir ? `${fullName} \u00b7 rook waait richting ${blowDir}` : fullName;
+          if (typeof windPillEl.setAttribute === 'function') {
+            windPillEl.setAttribute('title', desc);
+            windPillEl.setAttribute('aria-label', desc);
+          }
+        } else {
+          windPillEl.hidden = true;
+        }
+      }
+
+      if (readoutEl && meta) {
+        const timePart = meta.isMidnight ? `${meta.timeLabel} 🎆` : meta.timeLabel;
+        const scorePart = meta.scoreText ? `Score ${meta.scoreText}` : '';
+        const cloudPart = Number.isFinite(meta.cloudCover) ? `${meta.cloudCover}% bewolkt` : '';
+        const parts = [timePart, scorePart, meta.rainWord, cloudPart].filter(Boolean);
+        readoutEl.textContent = parts.join(' \u00b7 ');
+      }
+    }
+
+    function setPlaying(nextPlaying) {
+      playing = Boolean(nextPlaying);
+      if (playIcon) playIcon.textContent = playing ? '⏸' : '▶';
+      if (playBtn) playBtn.setAttribute('aria-label', playing ? 'Pauzeer' : 'Speel avond af');
+
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      if (playing) {
+        playTimer = setInterval(() => {
+          const nextIdx = (currentIdx + 1) % 49;
+          updateFrame(nextIdx);
+          if (onSelectIndex) onSelectIndex(nextIdx);
+        }, PLAY_INTERVAL_MS);
+      }
+    }
+
+    const onPlayClick = () => setPlaying(!playing);
+    if (playBtn && typeof playBtn.addEventListener === 'function') {
+      playBtn.addEventListener('click', onPlayClick);
+    }
+
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && playing) {
+        setPlaying(false);
+      }
+    };
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
+    let lastStageSize = getStageSize();
+    let resizeDebounce = null;
+    let resizeObserver = null;
+    const handleResize = () => {
+      if (resizeDebounce) clearTimeout(resizeDebounce);
+      resizeDebounce = setTimeout(() => {
+        resizeDebounce = null;
+        const nextSize = getStageSize();
+        if (nextSize.w === lastStageSize.w && nextSize.h === lastStageSize.h) return;
+        lastStageSize = nextSize;
+        tileCache.delete('rv');
+        buildBasemapTiles();
+        updateFrame(currentIdx);
+      }, 120);
+    };
+
+    if (typeof ResizeObserver === 'function' && stageEl) {
+      resizeObserver = new ResizeObserver(handleResize);
+      resizeObserver.observe(stageEl);
+    } else if (typeof globalThis !== 'undefined' && typeof globalThis.addEventListener === 'function') {
+      globalThis.addEventListener('resize', handleResize);
+    }
+
+    buildBasemapTiles();
+    updateFrame(currentIdx);
+
+    return {
+      setIndex(idx) {
+        updateFrame(idx);
+      },
+      setPlaying,
+      destroy() {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        if (resizeDebounce) {
+          clearTimeout(resizeDebounce);
+          resizeDebounce = null;
+        }
+        if (resizeObserver && typeof resizeObserver.disconnect === 'function') {
+          resizeObserver.disconnect();
+          resizeObserver = null;
+        } else if (typeof globalThis !== 'undefined' && typeof globalThis.removeEventListener === 'function') {
+          globalThis.removeEventListener('resize', handleResize);
+        }
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+        }
+        if (playBtn && typeof playBtn.removeEventListener === 'function') {
+          playBtn.removeEventListener('click', onPlayClick);
+        }
+        container.innerHTML = '';
+      },
+    };
+  }
+
+  if (typeof globalThis !== 'undefined') {
+    globalThis.WeatherMap = { render, sampleBilinear, sampleBicubic, rainColorRgba, getBasemapTileUrl };
+  }
+})();
+})();
+
+// === src/buienradar-chart.js ===
+(() => {
+'use strict';
+(() => {
+  'use strict';
+
+  const VIEW_W = 500;
+  const VIEW_H = 212;
+  const PAD = { top: 32, right: 18, bottom: 38, left: 48 };
+  const PLOT_LEFT = PAD.left;
+  const PLOT_RIGHT = VIEW_W - PAD.right;
+  const PLOT_TOP = PAD.top;
+  const PLOT_BOTTOM = VIEW_H - PAD.bottom;
+  const PLOT_W = PLOT_RIGHT - PLOT_LEFT;
+  const PLOT_H = PLOT_BOTTOM - PLOT_TOP;
+  const TOTAL_HOURS = 12;
+
+  const TIER_COLORS = {
+    good: '#10b981',
+    fair: '#f59e0b',
+    poor: '#f97316',
+    bad: '#f43f5e',
+  };
+
+  const X_HOURS = [
+    { h: 0, label: '14u', anchor: 'start' },
+    { h: 2, label: '16u', anchor: 'middle' },
+    { h: 4, label: '18u', anchor: 'middle' },
+    { h: 6, label: '20u', anchor: 'middle' },
+    { h: 8, label: '22u', anchor: 'middle' },
+    { h: 10, label: '00u', anchor: 'middle', isMidnight: true },
+    { h: 12, label: '02u', anchor: 'end' },
+  ];
+
+  let instanceCounter = 0;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeNum(val, fallback) {
+    const n = Number(val);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function safeNonNeg(val) {
+    if (val === null || val === undefined || val === '') return null;
+    const n = Number(val);
+    if (!Number.isFinite(n)) return null;
+    return n < 0 ? 0 : n;
+  }
+
+  function clamp(val, min, max) {
+    const n = safeNum(val, min);
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  function fmtCoord(val, fallback) {
+    return safeNum(val, fallback).toFixed(2);
+  }
+
+  function formatMm(val) {
+    const n = safeNonNeg(val);
+    if (n === null) return '0,0';
+    return n.toFixed(1).replace('.', ',');
+  }
+
+  function formatScore(val) {
+    const n = safeNonNeg(val);
+    if (n === null) return '';
+    return n.toFixed(1).replace('.', ',');
+  }
+
+  function rainWord(mm) {
+    const v = safeNonNeg(mm);
+    if (v === null || v < 0.15) return 'Droog';
+    if (v < 0.6) return 'Spetters';
+    if (v < 2.0) return 'Regen';
+    return 'Hard';
+  }
+
+  function tierColor(tier) {
+    return TIER_COLORS[tier] || '#38bdf8';
+  }
+
+  function xForHour(hourOffset) {
+    const t = clamp(hourOffset, 0, TOTAL_HOURS);
+    return PLOT_LEFT + (t / TOTAL_HOURS) * PLOT_W;
+  }
+
+  function yForMm(mm, yMax) {
+    const safeMax = Number.isFinite(yMax) && yMax > 0 ? yMax : 3.0;
+    const v = clamp(safeNum(mm, 0), 0, safeMax);
+    return PLOT_BOTTOM - (v / safeMax) * PLOT_H;
+  }
+
+  function timeLabelForQuarter(quarterIndex) {
+    const totalMin = clamp(Math.round(quarterIndex), 0, 48) * 15;
+    const hh = String((14 + Math.floor(totalMin / 60)) % 24).padStart(2, '0');
+    const mm = String(totalMin % 60).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  function extractHourlyMm(report) {
+    const raw = report && Array.isArray(report.slots) ? report.slots : [];
+    const values = new Array(12).fill(0);
+    for (let i = 0; i < 12; i++) {
+      const s = raw[i];
+      const mm = s ? safeNonNeg(s.mm) : null;
+      values[i] = mm !== null ? mm : 0;
+    }
+    return values;
+  }
+
+  function sampleHourlyAt(hourlyMm, t) {
+    const pos = clamp(t, 0, TOTAL_HOURS) - 0.5;
+    if (pos <= 0) return hourlyMm[0];
+    if (pos >= 11) return hourlyMm[11];
+    const lo = Math.floor(pos);
+    const hi = Math.min(11, lo + 1);
+    const frac = pos - lo;
+    return hourlyMm[lo] * (1 - frac) + hourlyMm[hi] * frac;
+  }
+
+  /**
+   * Build 49 smooth 15-minute points (14:00 through 02:00 inclusive, indices 0..48)
+   * and attach the exact per-quarter Vuurwerk Score metadata from report.quarterTimeline.
+   */
+  function buildCombinedSeries(report) {
+    const qt = report && Array.isArray(report.quarterTimeline) ? report.quarterTimeline : [];
+    if (qt.length === 49) {
+      const series = [];
+      for (let k = 0; k <= 48; k++) {
+        const q = qt[k] || null;
+        const mmVal = q ? safeNonNeg(q.precipMmH) : null;
+        const val = mmVal !== null ? mmVal : 0;
+        series.push({
+          index: k,
+          hourOffset: k * 0.25,
+          timeLabel: timeLabelForQuarter(k),
+          isMidnight: k === 40,
+          mm: val,
+          exactMm: val,
+          score: q && Number.isFinite(q.score) ? q.score : null,
+          scoreTier: q && q.scoreTier ? q.scoreTier : 'fair',
+          windGustKmh: q && Number.isFinite(q.windGustKmh) ? q.windGustKmh : null,
+          visibilityM: q && Number.isFinite(q.visibilityM) ? q.visibilityM : null,
+        });
+      }
+      return series;
+    }
+
+    const hourlyMm = extractHourlyMm(report);
+    const raw15 = report && Array.isArray(report.minutely15) ? report.minutely15 : [];
+    const map15 = new Map();
+
+    for (let i = 0; i < raw15.length && i < 48; i++) {
+      const pt = raw15[i];
+      if (!pt) continue;
+      const v = safeNonNeg(pt.mmPerHour);
+      if (v === null) continue;
+      const idx = Number.isInteger(pt.index) ? pt.index : i;
+      if (idx >= 0 && idx < 48) {
+        map15.set(idx, v);
+      }
+    }
+
+    const rawValues = new Array(49);
+    for (let k = 0; k <= 48; k++) {
+      const hourOffset = k * 0.25;
+      const baseMm = sampleHourlyAt(hourlyMm, hourOffset);
+      const hiIdx = k < 48 ? k : 47;
+      const hiMm = map15.has(hiIdx) ? map15.get(hiIdx) : null;
+      const blended = hiMm !== null ? 0.65 * baseMm + 0.35 * hiMm : baseMm;
+      rawValues[k] = Number.isFinite(blended) && blended >= 0 ? blended : 0;
+    }
+
+    const smoothed = new Array(49);
+    for (let k = 0; k <= 48; k++) {
+      const prev = rawValues[Math.max(0, k - 1)];
+      const curr = rawValues[k];
+      const next = rawValues[Math.min(48, k + 1)];
+      const v = 0.25 * prev + 0.5 * curr + 0.25 * next;
+      smoothed[k] = Number.isFinite(v) && v > 0 ? v : 0;
+    }
+
+    const series = [];
+    for (let k = 0; k <= 48; k++) {
+      const hourOffset = k * 0.25;
+      const timeLabel = timeLabelForQuarter(k);
+      const q = qt[k] || null;
+      const qMm = q ? safeNonNeg(q.precipMmH) : null;
+      const val = qMm !== null ? qMm : smoothed[k];
+      series.push({
+        index: k,
+        hourOffset,
+        timeLabel,
+        isMidnight: k === 40,
+        mm: val,
+        exactMm: val,
+        score: q && Number.isFinite(q.score) ? q.score : null,
+        scoreTier: q && q.scoreTier ? q.scoreTier : 'fair',
+        windGustKmh: q && Number.isFinite(q.windGustKmh) ? q.windGustKmh : null,
+        visibilityM: q && Number.isFinite(q.visibilityM) ? q.visibilityM : null,
+      });
+    }
+    return series;
+  }
+
+  function computeYMax(series, radarPoints) {
+    let maxMm = 0;
+    for (let i = 0; i < series.length; i++) {
+      const v = safeNonNeg(series[i] && series[i].mm);
+      if (v !== null && v > maxMm) maxMm = v;
+    }
+    if (Array.isArray(radarPoints)) {
+      for (let i = 0; i < radarPoints.length; i++) {
+        const v = safeNonNeg(radarPoints[i] && radarPoints[i].mmPerHour);
+        if (v !== null && v > maxMm) maxMm = v;
+      }
+    }
+    if (!Number.isFinite(maxMm) || maxMm <= 3.0) return 3.0;
+    return Math.max(3.5, Math.ceil(maxMm * 1.15 * 2) / 2);
+  }
+
+  function buildMonotonePath(points) {
+    if (!Array.isArray(points) || points.length === 0) return '';
+    if (points.length === 1) {
+      return `M ${fmtCoord(points[0].x, PLOT_LEFT)} ${fmtCoord(points[0].y, PLOT_BOTTOM)}`;
+    }
+
+    const n = points.length;
+    const xs = new Array(n);
+    const ys = new Array(n);
+    for (let i = 0; i < n; i++) {
+      xs[i] = clamp(points[i].x, PLOT_LEFT, PLOT_RIGHT);
+      ys[i] = clamp(points[i].y, PLOT_TOP, PLOT_BOTTOM);
+    }
+
+    const dxs = new Array(n - 1);
+    const slopes = new Array(n - 1);
+    for (let i = 0; i < n - 1; i++) {
+      const dx = xs[i + 1] - xs[i];
+      dxs[i] = dx;
+      slopes[i] = dx > 1e-6 ? (ys[i + 1] - ys[i]) / dx : 0;
+    }
+
+    const tangents = new Array(n).fill(0);
+    tangents[0] = slopes[0];
+    tangents[n - 1] = slopes[n - 2];
+
+    for (let i = 1; i < n - 1; i++) {
+      const sPrev = slopes[i - 1];
+      const sNext = slopes[i];
+      if (sPrev === 0 || sNext === 0 || (sPrev > 0 && sNext < 0) || (sPrev < 0 && sNext > 0)) {
+        tangents[i] = 0;
+      } else {
+        const w1 = 2 * dxs[i] + dxs[i - 1];
+        const w2 = dxs[i] + 2 * dxs[i - 1];
+        const denom = w1 / sPrev + w2 / sNext;
+        tangents[i] = Number.isFinite(denom) && Math.abs(denom) > 1e-9 ? (w1 + w2) / denom : 0;
+      }
+    }
+
+    for (let i = 0; i < n - 1; i++) {
+      if (Math.abs(slopes[i]) < 1e-9) {
+        tangents[i] = 0;
+        tangents[i + 1] = 0;
+      } else {
+        const a = tangents[i] / slopes[i];
+        const b = tangents[i + 1] / slopes[i];
+        const sq = a * a + b * b;
+        if (sq > 9) {
+          const tau = 3 / Math.sqrt(sq);
+          tangents[i] = tau * a * slopes[i];
+          tangents[i + 1] = tau * b * slopes[i];
+        }
+      }
+    }
+
+    let d = `M ${fmtCoord(xs[0], PLOT_LEFT)} ${fmtCoord(ys[0], PLOT_BOTTOM)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const dx = dxs[i];
+      const c1x = clamp(xs[i] + dx / 3, PLOT_LEFT, PLOT_RIGHT);
+      const c1y = clamp(ys[i] + (tangents[i] * dx) / 3, PLOT_TOP, PLOT_BOTTOM);
+      const c2x = clamp(xs[i + 1] - dx / 3, PLOT_LEFT, PLOT_RIGHT);
+      const c2y = clamp(ys[i + 1] - (tangents[i + 1] * dx) / 3, PLOT_TOP, PLOT_BOTTOM);
+      d +=
+        ` C ${fmtCoord(c1x, xs[i])} ${fmtCoord(c1y, ys[i])},` +
+        ` ${fmtCoord(c2x, xs[i + 1])} ${fmtCoord(c2y, ys[i + 1])},` +
+        ` ${fmtCoord(xs[i + 1], PLOT_LEFT)} ${fmtCoord(ys[i + 1], PLOT_BOTTOM)}`;
+    }
+    return d;
+  }
+
+  function buildAreaPath(points) {
+    if (!Array.isArray(points) || points.length < 2) return '';
+    const linePath = buildMonotonePath(points);
+    const firstX = fmtCoord(points[0].x, PLOT_LEFT);
+    const lastX = fmtCoord(points[points.length - 1].x, PLOT_RIGHT);
+    const baseY = fmtCoord(PLOT_BOTTOM, PLOT_BOTTOM);
+    return `${linePath} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
+  }
+
+  /**
+   * Compact 1-line readout above the graph:
+   * 21:15 · [3,8 / 10] · Spetters (0,3 mm) · Wind 54 km/u  (+ Mist if < 1000 m)
+   */
+  function formatReadoutHtml(point) {
+    if (!point) return 'Tik of sleep op de grafiek';
+    const timePart = point.isMidnight ? `${point.timeLabel} 🎆` : point.timeLabel;
+    const mmVal = Number.isFinite(point.exactMm) ? point.exactMm : point.mm;
+    const status = rainWord(mmVal);
+    const rainText = mmVal >= 0.05 ? `${status} (${formatMm(mmVal)} mm)` : status;
+
+    const scoreHtml =
+      point.score !== null
+        ? `<span class="readout-score score-${escapeHtml(point.scoreTier)}">${escapeHtml(formatScore(point.score))} / 10</span>`
+        : '';
+
+    const parts = [
+      `<span class="readout-time">${escapeHtml(timePart)}</span>`,
+      scoreHtml,
+      `<span>${escapeHtml(rainText)}</span>`,
+    ].filter(Boolean);
+
+    if (Number.isFinite(point.windGustKmh)) {
+      parts.push(`<span>Wind ${Math.round(point.windGustKmh)} km/u</span>`);
+    }
+    if (Number.isFinite(point.visibilityM) && point.visibilityM < 1000) {
+      parts.push(`<span>Mist ${Math.round(point.visibilityM)} m</span>`);
+    }
+
+    return parts.join('<span class="readout-sep" aria-hidden="true">·</span>');
+  }
+
+  function formatPillText(point) {
+    if (!point) return '';
+    const t = point.isMidnight ? `${point.timeLabel} 🎆` : point.timeLabel;
+    return point.score !== null ? `${t} · ${formatScore(point.score)}` : t;
+  }
+
+  function findExternalReadout(container, options) {
+    if (options && options.readoutEl) return options.readoutEl;
+    if (container && typeof container.closest === 'function') {
+      const card = container.closest('.graph-card');
+      if (card && typeof card.querySelector === 'function') {
+        const el = card.querySelector('.graph-readout');
+        if (el && !container.contains(el)) return el;
+      }
+    }
+    if (container && container.parentElement && typeof container.parentElement.querySelector === 'function') {
+      const el = container.parentElement.querySelector('.graph-readout');
+      if (el && !container.contains(el)) return el;
+    }
+    return null;
+  }
+
+  function render(container, report, options) {
+    const noop = { setIndex() {}, destroy() {}, update() {} };
+    if (!container) return noop;
+
+    const uid = ++instanceCounter;
+    let currentReport = report || {};
+    let currentOptions = options && typeof options === 'object' ? options : {};
+    let cleanupFns = [];
+    let externalSetIndex = null;
+
+    function cleanupListeners() {
+      for (let i = 0; i < cleanupFns.length; i++) {
+        try {
+          cleanupFns[i]();
+        } catch {}
+      }
+      cleanupFns = [];
+    }
+
+    function draw() {
+      cleanupListeners();
+
+      const series = buildCombinedSeries(currentReport);
+      const radarPts =
+        currentReport &&
+        currentReport.radar &&
+        currentReport.radar.inWindow &&
+        Array.isArray(currentReport.radar.points)
+          ? currentReport.radar.points.filter(
+              (p) => p && Number.isFinite(p.hourOffset) && p.hourOffset >= 0 && p.hourOffset <= TOTAL_HOURS
+            )
+          : [];
+
+      const yMax = computeYMax(series, radarPts);
+      const points = series.map((pt) => ({
+        x: xForHour(pt.hourOffset),
+        y: yForMm(pt.mm, yMax),
+        point: pt,
+      }));
+
+      const linePathD = buildMonotonePath(points);
+      const areaPathD = buildAreaPath(points);
+
+      const radarSvgPts = radarPts.map((pt) => ({
+        x: xForHour(pt.hourOffset),
+        y: yForMm(pt.mmPerHour, yMax),
+      }));
+      const radarPathD = radarSvgPts.length >= 2 ? buildMonotonePath(radarSvgPts) : '';
+
+      const yLevels = [
+        { value: 0.0, label: 'Droog' },
+        { value: 0.5, label: 'Licht' },
+        { value: 1.5, label: 'Regen' },
+        { value: yMax, label: 'Hard' },
+      ];
+
+      const yGridSvg = yLevels
+        .map((lvl) => {
+          const y = fmtCoord(yForMm(lvl.value, yMax), PLOT_BOTTOM);
+          const textY = fmtCoord(yForMm(lvl.value, yMax) + 3.5, PLOT_BOTTOM);
+          return (
+            `<line class="br-grid" x1="${fmtCoord(PLOT_LEFT, 48)}" y1="${y}" x2="${fmtCoord(PLOT_RIGHT, 482)}" y2="${y}" />` +
+            `<text class="br-ylabel" x="${fmtCoord(PLOT_LEFT - 8, 40)}" y="${textY}" text-anchor="end">${escapeHtml(lvl.label)}</text>`
+          );
+        })
+        .join('');
+
+      const xLabelsSvg = X_HOURS.map((item) => {
+        const x = fmtCoord(xForHour(item.h), PLOT_LEFT);
+        const y = fmtCoord(PLOT_BOTTOM + 24, VIEW_H - 10);
+        return `<text class="br-xlabel" x="${x}" y="${y}" text-anchor="${item.anchor}">${escapeHtml(item.label)}</text>`;
+      }).join('');
+
+      // Score strip gradient stops across all 49 quarter points
+      const hasScoreStrip = series.some((pt) => pt.score !== null);
+      const scoreGradId = `br-score-grad-${uid}`;
+      const scoreStopsSvg = hasScoreStrip
+        ? series
+            .map((pt, idx) => {
+              const pct = ((idx / 48) * 100).toFixed(2);
+              return `<stop offset="${pct}%" stop-color="${tierColor(pt.scoreTier)}" />`;
+            })
+            .join('')
+        : '';
+
+      const midnightXNum = xForHour(10);
+      const midnightX = fmtCoord(midnightXNum, PLOT_LEFT);
+      const midnightTagX = fmtCoord(clamp(midnightXNum, PLOT_LEFT + 14, PLOT_RIGHT - 14), PLOT_LEFT);
+
+      const nowOffset =
+        currentOptions && Number.isFinite(currentOptions.nowHourOffset)
+          ? currentOptions.nowHourOffset
+          : null;
+      let nowLineSvg = '';
+      if (nowOffset !== null && nowOffset >= 0 && nowOffset <= TOTAL_HOURS) {
+        const nowXNum = xForHour(nowOffset);
+        const nowX = fmtCoord(nowXNum, PLOT_LEFT);
+        const nowTagX = fmtCoord(clamp(nowXNum, PLOT_LEFT + 14, PLOT_RIGHT - 14), PLOT_LEFT);
+        const nearMidnight = Math.abs(nowXNum - midnightXNum) < 22;
+        const nowTagY = nearMidnight ? PLOT_TOP + 28 : PLOT_TOP - 8;
+        nowLineSvg =
+          `<line class="br-now-line" x1="${nowX}" y1="${fmtCoord(PLOT_TOP, 32)}" x2="${nowX}" y2="${fmtCoord(PLOT_BOTTOM, 174)}" />` +
+          `<text class="br-now-tag" x="${nowTagX}" y="${fmtCoord(nowTagY, 24)}" text-anchor="middle">Nu</text>`;
+      }
+
+      const defaultIdx =
+        nowOffset !== null && nowOffset >= 0 && nowOffset <= TOTAL_HOURS
+          ? clamp(Math.round(nowOffset * 4), 0, points.length - 1)
+          : 40;
+      const defaultPt = points[defaultIdx] || points[0];
+      const initXNum = defaultPt ? defaultPt.x : xForHour(10);
+      const initX = fmtCoord(initXNum, PLOT_LEFT);
+      const initY = fmtCoord(defaultPt ? defaultPt.y : PLOT_BOTTOM, PLOT_BOTTOM);
+      const initColor = tierColor(defaultPt && defaultPt.point ? defaultPt.point.scoreTier : 'fair');
+      const initPillW = defaultPt && defaultPt.point && defaultPt.point.isMidnight ? 88 : 74;
+      const initPillX = clamp(initXNum - initPillW / 2, PLOT_LEFT, PLOT_RIGHT - initPillW);
+
+      const areaGradId = `br-area-grad-${uid}`;
+      const externalReadout = findExternalReadout(container, currentOptions);
+      const inlineReadoutHtml = externalReadout
+        ? ''
+        : `<div class="graph-readout" data-br-readout aria-live="polite">${formatReadoutHtml(defaultPt && defaultPt.point)}</div>`;
+
+      container.innerHTML = `
+        ${inlineReadoutHtml}
+        <div class="br-wrap">
+          <svg
+            class="br-svg"
+            viewBox="0 0 ${VIEW_W} ${VIEW_H}"
+            role="img"
+            tabindex="0"
+            aria-label="Regen- en vuurwerkscore-grafiek van 14:00 tot 02:00"
+          >
+            <defs>
+              <linearGradient id="${areaGradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42" />
+                <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+              </linearGradient>
+              ${hasScoreStrip ? `<linearGradient id="${scoreGradId}" x1="0" y1="0" x2="1" y2="0">${scoreStopsSvg}</linearGradient>` : ''}
+            </defs>
+
+            ${yGridSvg}
+            ${xLabelsSvg}
+
+            <line class="br-midnight-line" x1="${midnightX}" y1="${fmtCoord(PLOT_TOP, 32)}" x2="${midnightX}" y2="${fmtCoord(PLOT_BOTTOM, 174)}" />
+            <text class="br-midnight-tag" x="${midnightTagX}" y="${fmtCoord(PLOT_TOP + 13, 45)}" text-anchor="middle">🎆</text>
+
+            ${nowLineSvg}
+
+            ${areaPathD ? `<path class="br-area" d="${areaPathD}" style="fill:url(#${areaGradId});" />` : ''}
+            ${linePathD ? `<path class="br-line" d="${linePathD}" />` : ''}
+            ${radarPathD ? `<path class="br-radar-line" d="${radarPathD}" />` : ''}
+
+            ${hasScoreStrip ? `<rect class="br-score-strip" x="${fmtCoord(PLOT_LEFT, 48)}" y="${fmtCoord(PLOT_BOTTOM + 5, 179)}" width="${fmtCoord(PLOT_W, 434)}" height="4" rx="2" fill="url(#${scoreGradId})" />` : ''}
+
+            <line class="br-crosshair" data-br-crosshair x1="${initX}" y1="${fmtCoord(PLOT_TOP - 4, 28)}" x2="${initX}" y2="${fmtCoord(PLOT_BOTTOM + 9, 183)}" opacity="0.55" />
+            <circle class="br-dot" data-br-dot cx="${initX}" cy="${initY}" r="5" style="stroke:${initColor};" />
+
+            <g class="br-pill" data-br-pill>
+              <rect class="br-pill-bg" data-br-pill-bg x="${fmtCoord(initPillX, PLOT_LEFT)}" y="4" width="${initPillW}" height="21" rx="10.5" style="stroke:${initColor};" />
+              <text class="br-pill-text" data-br-pill-text x="${fmtCoord(initPillX + initPillW / 2, PLOT_LEFT + 37)}" y="18" text-anchor="middle" style="fill:${initColor};">${escapeHtml(formatPillText(defaultPt && defaultPt.point))}</text>
+            </g>
+
+            <rect class="br-hit" data-br-hit x="${fmtCoord(PLOT_LEFT, 48)}" y="${fmtCoord(PLOT_TOP - 6, 26)}" width="${fmtCoord(PLOT_W, 434)}" height="${fmtCoord(PLOT_H + 16, 156)}" />
+          </svg>
+        </div>
+      `;
+
+      const readoutEl =
+        externalReadout ||
+        (typeof container.querySelector === 'function'
+          ? container.querySelector('[data-br-readout]')
+          : null);
+
+      if (readoutEl) {
+        readoutEl.innerHTML = formatReadoutHtml(defaultPt && defaultPt.point);
+      }
+
+      if (typeof container.querySelector !== 'function') return;
+
+      const svg = container.querySelector('.br-svg');
+      const crosshairEl = container.querySelector('[data-br-crosshair]');
+      const dotEl = container.querySelector('[data-br-dot]');
+      const pillBgEl = container.querySelector('[data-br-pill-bg]');
+      const pillTextEl = container.querySelector('[data-br-pill-text]');
+
+      let pinnedIndex = null;
+
+      function applyIndex(idx, isActive, notify) {
+        const clampedIdx = clamp(Math.round(idx), 0, points.length - 1);
+        const target = points[clampedIdx];
+        if (!target) return;
+
+        const xStr = fmtCoord(target.x, PLOT_LEFT);
+        const yStr = fmtCoord(target.y, PLOT_BOTTOM);
+        const col = tierColor(target.point.scoreTier);
+
+        if (crosshairEl && typeof crosshairEl.setAttribute === 'function') {
+          crosshairEl.setAttribute('x1', xStr);
+          crosshairEl.setAttribute('x2', xStr);
+          crosshairEl.setAttribute('opacity', isActive ? '0.92' : '0.55');
+        }
+        if (dotEl && typeof dotEl.setAttribute === 'function') {
+          dotEl.setAttribute('cx', xStr);
+          dotEl.setAttribute('cy', yStr);
+          dotEl.style.stroke = col;
+        }
+        if (pillBgEl && pillTextEl) {
+          const pillW = target.point.isMidnight ? 88 : 74;
+          const pillX = clamp(target.x - pillW / 2, PLOT_LEFT, PLOT_RIGHT - pillW);
+          pillBgEl.setAttribute('x', fmtCoord(pillX, PLOT_LEFT));
+          pillBgEl.setAttribute('width', String(pillW));
+          pillBgEl.style.stroke = col;
+          pillTextEl.setAttribute('x', fmtCoord(pillX + pillW / 2, PLOT_LEFT + 37));
+          pillTextEl.style.fill = col;
+          pillTextEl.textContent = formatPillText(target.point);
+        }
+        if (readoutEl) {
+          readoutEl.innerHTML = formatReadoutHtml(target.point);
+        }
+        if (notify && currentOptions && typeof currentOptions.onSelectIndex === 'function') {
+          currentOptions.onSelectIndex(clampedIdx);
+        }
+      }
+
+      externalSetIndex = (idx, isActive = true) => {
+        pinnedIndex = clamp(Math.round(idx), 0, points.length - 1);
+        applyIndex(pinnedIndex, isActive, false);
+      };
+
+      function nearestIndexFromClientX(clientX) {
+        if (!svg || typeof svg.getBoundingClientRect !== 'function' || points.length === 0) {
+          return defaultIdx;
+        }
+        const rect = svg.getBoundingClientRect();
+        if (!rect || !Number.isFinite(rect.width) || rect.width <= 0) return defaultIdx;
+        const svgX = ((clientX - rect.left) / rect.width) * VIEW_W;
+        let bestIdx = 0;
+        let bestDist = Math.abs(points[0].x - svgX);
+        for (let i = 1; i < points.length; i++) {
+          const dist = Math.abs(points[i].x - svgX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      if (svg && typeof svg.addEventListener === 'function') {
+        let lastTouchMs = 0;
+        let touchStartX = null;
+        let touchStartY = null;
+        let touchAxis = null;
+
+        const onPointerMove = (evt) => {
+          if (evt.pointerType === 'touch') return;
+          const idx = nearestIndexFromClientX(evt.clientX);
+          applyIndex(idx, true, true);
+        };
+
+        const onTouchStart = (evt) => {
+          const touch = evt.touches && evt.touches[0];
+          if (!touch) return;
+          lastTouchMs = Date.now();
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+          touchAxis = null;
+          const idx = nearestIndexFromClientX(touch.clientX);
+          pinnedIndex = idx;
+          applyIndex(idx, true, true);
+        };
+
+        const onTouchMove = (evt) => {
+          const touch = evt.touches && evt.touches[0];
+          if (!touch) return;
+          lastTouchMs = Date.now();
+          if (touchAxis === null && touchStartX !== null && touchStartY !== null) {
+            const dx = Math.abs(touch.clientX - touchStartX);
+            const dy = Math.abs(touch.clientY - touchStartY);
+            if (dx > 6 || dy > 6) {
+              touchAxis = dx >= dy ? 'x' : 'y';
+            }
+          }
+          if (touchAxis === 'y') return;
+          const idx = nearestIndexFromClientX(touch.clientX);
+          pinnedIndex = idx;
+          applyIndex(idx, true, true);
+        };
+
+        const onTouchEnd = () => {
+          lastTouchMs = Date.now();
+          touchStartX = null;
+          touchStartY = null;
+          touchAxis = null;
+        };
+
+        const onClick = (evt) => {
+          if (Date.now() - lastTouchMs < 400) return;
+          const idx = nearestIndexFromClientX(evt.clientX);
+          pinnedIndex = pinnedIndex === idx ? null : idx;
+          const targetIdx = pinnedIndex !== null ? pinnedIndex : defaultIdx;
+          applyIndex(targetIdx, pinnedIndex !== null, true);
+        };
+
+        const onLeave = () => {
+          if (pinnedIndex !== null) {
+            applyIndex(pinnedIndex, true, false);
+          } else {
+            applyIndex(defaultIdx, false, true);
+          }
+        };
+
+        const onKeyDown = (evt) => {
+          if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
+          evt.preventDefault();
+          const cur = pinnedIndex !== null ? pinnedIndex : defaultIdx;
+          const next = evt.key === 'ArrowRight' ? Math.min(points.length - 1, cur + 1) : Math.max(0, cur - 1);
+          pinnedIndex = next;
+          applyIndex(next, true, true);
+        };
+
+        svg.addEventListener('pointermove', onPointerMove);
+        svg.addEventListener('touchstart', onTouchStart, { passive: true });
+        svg.addEventListener('touchmove', onTouchMove, { passive: true });
+        svg.addEventListener('touchend', onTouchEnd, { passive: true });
+        svg.addEventListener('click', onClick);
+        svg.addEventListener('pointerleave', onLeave);
+        svg.addEventListener('mouseleave', onLeave);
+        svg.addEventListener('keydown', onKeyDown);
+
+        cleanupFns.push(() => {
+          svg.removeEventListener('pointermove', onPointerMove);
+          svg.removeEventListener('touchstart', onTouchStart);
+          svg.removeEventListener('touchmove', onTouchMove);
+          svg.removeEventListener('touchend', onTouchEnd);
+          svg.removeEventListener('click', onClick);
+          svg.removeEventListener('pointerleave', onLeave);
+          svg.removeEventListener('mouseleave', onLeave);
+          svg.removeEventListener('keydown', onKeyDown);
+        });
+      }
+    }
+
+    draw();
+
+    return {
+      setIndex(idx, isActive = true) {
+        if (externalSetIndex) externalSetIndex(idx, isActive);
+      },
+      update(nextReport, nextOptions) {
+        if (nextReport) currentReport = nextReport;
+        if (nextOptions && typeof nextOptions === 'object') {
+          currentOptions = nextOptions;
+        }
+        draw();
+      },
+      destroy() {
+        cleanupListeners();
+        externalSetIndex = null;
+        container.innerHTML = '';
+      },
+    };
+  }
+
+  if (typeof globalThis !== 'undefined') {
+    globalThis.BuienradarChart = { render, buildCombinedSeries, formatReadoutHtml };
+  }
+})();
+})();
+
+// === src/ui.js ===
+(() => {
+'use strict';
+(() => {
+  'use strict';
+
+  const CACHE_KEY = 'bad_bentheim_weer_v6';
+  const TIMEZONE = 'Europe/Berlin';
+  const NYE_DAY_START_MS = Date.parse('2026-12-31T00:00:00+01:00');
+  const NYE_MIDNIGHT_MS = Date.parse('2027-01-01T00:00:00+01:00');
+  const NYE_END_MS = Date.parse('2027-01-01T02:00:00+01:00');
+
+  const RADAR_LINKS = [
+    { label: 'Buienradar', url: 'https://www.buienradar.nl/weer/bad-bentheim/de/2953498' },
+    { label: 'WetterOnline', url: 'https://www.wetteronline.de/regenradar/bad-bentheim' },
+    { label: 'Yr.no', url: 'https://www.yr.no/en/forecast/hourly-table/2-2953498/Germany/Lower%20Saxony/Bad%20Bentheim' },
+  ];
+
+  const state = {
+    loading: true,
+    refreshing: false,
+    rawData: null,
+    series15m: null,
+    safetySlots: null,
+    radarData: null,
+    spatialGrid: null,
+    rainviewer: null,
+    report: null,
+    fromCache: false,
+    fatalError: false,
+    expandedHour: null,
+    selectedQuarterIdx: null,
+    chartInstance: null,
+    mapInstance: null,
+  };
+
+  let appRoot = null;
+  let timersStarted = false;
+
+  function formatHeaderSubtitle(nowMs) {
+    const ts = Number.isFinite(nowMs) ? nowMs : Date.now();
+    if (ts >= NYE_DAY_START_MS && ts < NYE_MIDNIGHT_MS) {
+      const totalMins = Math.max(1, Math.ceil((NYE_MIDNIGHT_MS - ts) / 60000));
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hours >= 1) {
+        return `31 dec \u00b7 nog ${hours}u ${mins}m tot \ud83c\udf86`;
+      }
+      return `31 dec \u00b7 nog ${mins}m tot \ud83c\udf86`;
+    }
+    if (ts >= NYE_MIDNIGHT_MS && ts <= NYE_END_MS) {
+      return 'Gelukkig nieuwjaar \ud83c\udf86';
+    }
+    return '31 dec \u00b7 14:00 \u2013 02:00';
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMm(n) {
+    if (n === null || n === undefined || !Number.isFinite(n)) return '\u2014';
+    return Math.max(0, n).toFixed(1).replace('.', ',');
+  }
+
+  function formatScore(n) {
+    if (n === null || n === undefined || !Number.isFinite(n)) return '\u2014';
+    return n.toFixed(1).replace('.', ',');
+  }
+
+  function formatProb(p) {
+    if (p === null || p === undefined || !Number.isFinite(p)) return '\u2014';
+    return `${Math.round(Math.max(0, Math.min(100, p)))}%`;
+  }
+
+  function formatVis(m) {
+    if (m === null || m === undefined || !Number.isFinite(m)) return '';
+    if (m >= 10000) return 'zicht >10 km';
+    if (m >= 1000) return `zicht ${(m / 1000).toFixed(0)} km`;
+    return `zicht ${Math.round(m)} m`;
+  }
+
+  function formatClock(dateInput) {
+    if (!dateInput) return '';
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (Number.isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleTimeString('nl-NL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: TIMEZONE,
+      });
+    } catch {
+      const cet = new Date(d.getTime() + 3600000);
+      const hh = String(cet.getUTCHours()).padStart(2, '0');
+      const mm = String(cet.getUTCMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+  }
+
+  function saveCache(payload) {
+    try {
+      if (typeof globalThis === 'undefined' || !globalThis.localStorage) return;
+      const serializable = {
+        modelSeries: payload.modelSeries,
+        series15m: payload.series15m,
+        safetySlots: payload.safetySlots,
+        radarData: payload.radarData,
+        spatialGrid: payload.spatialGrid || null,
+        fetchedAt:
+          payload.fetchedAt instanceof Date
+            ? payload.fetchedAt.toISOString()
+            : String(payload.fetchedAt || new Date().toISOString()),
+      };
+      globalThis.localStorage.setItem(CACHE_KEY, JSON.stringify(serializable));
+    } catch {
+      // Ignore quota / private-mode errors
+    }
+  }
+
+  function loadCache() {
+    try {
+      if (typeof globalThis === 'undefined' || !globalThis.localStorage) return null;
+      const raw = globalThis.localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !parsed.modelSeries) return null;
+      return {
+        modelSeries: parsed.modelSeries,
+        series15m: parsed.series15m || null,
+        safetySlots: parsed.safetySlots || null,
+        radarData: parsed.radarData || null,
+        spatialGrid: parsed.spatialGrid || null,
+        rainviewer: null,
+        fetchedAt: parsed.fetchedAt ? new Date(parsed.fetchedAt) : new Date(),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function getTotalModelsCount() {
+    if (state.report && Number.isFinite(state.report.totalModels)) return state.report.totalModels;
+    if (globalThis.WeatherEngine && globalThis.WeatherEngine.CONFIG) {
+      return globalThis.WeatherEngine.CONFIG.models.length;
+    }
+    return 14;
+  }
+
+  function slotStartHour(slot, index) {
+    if (slot && typeof slot.startHour === 'string') return slot.startHour;
+    const h = String((14 + index) % 24).padStart(2, '0');
+    return `${h}:00`;
+  }
+
+  function classifyHour(mm) {
+    if (mm === null || mm === undefined || !Number.isFinite(mm)) {
+      return { dot: 'dot-maybe', word: 'Onbekend' };
+    }
+    if (mm < 0.15) return { dot: 'dot-dry', word: 'Droog' };
+    if (mm < 0.6) return { dot: 'dot-maybe', word: 'Spetters' };
+    if (mm < 2.0) return { dot: 'dot-wet', word: 'Regen' };
+    return { dot: 'dot-wet', word: 'Hard' };
+  }
+
+  function cellClass(mm) {
+    if (mm === null || mm === undefined || !Number.isFinite(mm)) return 'cell-na';
+    if (mm < 0.15) return 'cell-dry';
+    if (mm < 0.6) return 'cell-maybe';
+    return 'cell-wet';
+  }
+
+  function getTimeInfo(slots) {
+    const nowMs = Date.now();
+    if (globalThis.WeatherEngine && typeof globalThis.WeatherEngine.getTimeAwareWindow === 'function') {
+      return { nowMs, ...globalThis.WeatherEngine.getTimeAwareWindow(slots, nowMs) };
+    }
+    return {
+      nowMs,
+      remainingSlots: slots,
+      nowHourOffset: null,
+      bestChoice: { label: 'Beste tijd', range: '00:00 \u2013 01:00', isLeastWet: false },
+    };
+  }
+
+  function buildVerdict(report, timeInfo) {
+    const allSlots = Array.isArray(report && report.slots) ? report.slots : [];
+    const relevantSlots =
+      timeInfo && Array.isArray(timeInfo.remainingSlots) && timeInfo.remainingSlots.length > 0
+        ? timeInfo.remainingSlots
+        : allSlots;
+
+    const focusSlot = relevantSlots.find((s) => s && s.isMidnight) || relevantSlots[0];
+    const bestChoice =
+      timeInfo && timeInfo.bestChoice
+        ? timeInfo.bestChoice
+        : { label: 'Beste tijd', range: '00:00 \u2013 01:00', isLeastWet: false };
+
+    // Hero Vuurwerk Score: focus on midnight if still ahead, blended with remaining average
+    const scoredSlots = relevantSlots.filter((s) => s && s.fireworks && Number.isFinite(s.fireworks.score));
+    let heroScoreObj = focusSlot && focusSlot.fireworks ? focusSlot.fireworks : null;
+    if (scoredSlots.length > 0 && heroScoreObj) {
+      const avgScore = scoredSlots.reduce((acc, s) => acc + s.fireworks.score, 0) / scoredSlots.length;
+      const blended = Math.round((0.6 * heroScoreObj.score + 0.4 * avgScore) * 10) / 10;
+      let level = 'bad';
+      let label = 'Slecht \u00b7 liever wachten';
+      if (blended >= 7.5) { level = 'good'; label = 'Top vuurwerkweer'; }
+      else if (blended >= 5.5) { level = 'fair'; label = 'Redelijk \u00b7 let op wind/bui'; }
+      else if (blended >= 3.5) { level = 'poor'; label = 'Matig \u00b7 lastig afsteken'; }
+      heroScoreObj = {
+        score: blended,
+        level,
+        label,
+        shortReason: heroScoreObj.shortReason,
+      };
+    }
+
+    const mmValues = relevantSlots.map((s) => (s && Number.isFinite(s.mm) ? s.mm : null)).filter((v) => v !== null);
+    const maxMm = mmValues.length > 0 ? Math.max(...mmValues) : 0;
+    const focusMm = focusSlot && Number.isFinite(focusSlot.mm) ? focusSlot.mm : maxMm;
+
+    let title = 'Droog';
+    let theme = 'dry';
+    if (heroScoreObj) {
+      if (heroScoreObj.level === 'good') theme = 'dry';
+      else if (heroScoreObj.level === 'fair' || heroScoreObj.level === 'poor') theme = 'maybe';
+      else theme = 'wet';
+    }
+    if (maxMm < 0.15) {
+      title = 'Droog';
+    } else if (focusMm < 0.15) {
+      title = focusSlot && focusSlot.isMidnight ? 'Droog rond 00:00' : 'Grotendeels droog';
+    } else if (focusMm < 0.6) {
+      title = 'Paar spetters';
+    } else if (focusMm < 2.0) {
+      title = 'Lichte regen';
+    } else {
+      title = 'Veel regen';
+    }
+
+    let consensusText = '';
+    if (focusSlot && focusSlot.reportingCount > 0) {
+      const suffix = focusSlot.isMidnight ? ' rond 00:00' : '';
+      consensusText = `${focusSlot.dryCount}/${focusSlot.reportingCount} droog${suffix}`;
+    }
+
+    let reasonLine = 'Prima weer voor vuurwerk.';
+    if (heroScoreObj && heroScoreObj.shortReason) {
+      const timePrefix = focusSlot && focusSlot.startHour ? `${focusSlot.startHour}: ` : '';
+      reasonLine = `${timePrefix}${heroScoreObj.shortReason}`;
+    }
+
+    return {
+      theme,
+      badge: heroScoreObj ? heroScoreObj.label : 'Weeroverzicht',
+      title,
+      reasonLine,
+      score: heroScoreObj ? heroScoreObj.score : null,
+      scoreLevel: heroScoreObj ? heroScoreObj.level : 'fair',
+      bestChoice,
+      consensusText,
+    };
+  }
+
+  function refreshSvg() {
+    return (
+      '<svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M21 12a9 9 0 1 1-2.64-6.36" />' +
+      '<polyline points="21 3 21 9 15 9" />' +
+      '</svg>'
+    );
+  }
+
+  function pickHeaderTemp(timeInfo) {
+    const allSlots = Array.isArray(state.report && state.report.slots) ? state.report.slots : [];
+    const relevantSlots =
+      timeInfo && Array.isArray(timeInfo.remainingSlots) && timeInfo.remainingSlots.length > 0
+        ? timeInfo.remainingSlots
+        : allSlots;
+    const found =
+      relevantSlots.find((s) => s && Number.isFinite(s.tempC)) ||
+      allSlots.find((s) => s && Number.isFinite(s.tempC)) ||
+      null;
+    if (!found) return null;
+    const rounded = Math.round(found.tempC);
+    return rounded === 0 ? 0 : rounded;
+  }
+
+  function renderTopBar(timeInfo) {
+    const isBusy = state.loading || state.refreshing;
+    const updatedClock = state.rawData && state.rawData.fetchedAt ? formatClock(state.rawData.fetchedAt) : '';
+    const nowMs = timeInfo && Number.isFinite(timeInfo.nowMs) ? timeInfo.nowMs : Date.now();
+    const subtitle = formatHeaderSubtitle(nowMs);
+    const headerTemp = pickHeaderTemp(timeInfo);
+
+    return `
+      <header class="top-bar">
+        <div>
+          <h1 class="top-title">Bad Bentheim</h1>
+          <p class="top-sub" data-top-sub>${escapeHtml(subtitle)}</p>
+        </div>
+        <div class="top-actions">
+          ${headerTemp !== null ? `<span class="top-temp" aria-label="Temperatuur ${escapeHtml(headerTemp)} graden">${escapeHtml(headerTemp)}\u00b0</span>` : ''}
+          ${updatedClock ? `<span class="top-updated"><span class="top-updated-prefix">Bijgewerkt </span>${escapeHtml(updatedClock)}</span>` : ''}
+          <button
+            type="button"
+            class="refresh-btn${isBusy ? ' is-loading' : ''}"
+            data-action="refresh"
+            ${isBusy ? 'disabled' : ''}
+            aria-label="Ververs weer"
+          >
+            ${refreshSvg()}
+          </button>
+        </div>
+      </header>
+    `;
+  }
+
+  function renderNotices(nowMs) {
+    const parts = [];
+    if (state.fromCache && state.rawData && state.rawData.fetchedAt) {
+      parts.push(`<div class="notice-bar notice-offline" role="status">Offline \u00b7 data van ${escapeHtml(formatClock(state.rawData.fetchedAt))}</div>`);
+    }
+    if (state.safetySlots && globalThis.WeatherEngine && typeof globalThis.WeatherEngine.evaluateSafetyAlert === 'function') {
+      const safetyMsg = globalThis.WeatherEngine.evaluateSafetyAlert(state.safetySlots, nowMs);
+      if (safetyMsg) {
+        parts.push(`<div class="notice-bar notice-safety" role="status">${escapeHtml(safetyMsg)}</div>`);
+      }
+    }
+    return parts.join('');
+  }
+
+  function renderSkeleton() {
+    return `
+      <div class="skeleton-box" aria-busy="true" aria-label="Weer wordt geladen"></div>
+      <div class="skeleton-box" aria-hidden="true"></div>
+      <div class="skeleton-box" aria-hidden="true"></div>
+    `;
+  }
+
+  function renderErrorState() {
+    return `
+      <section class="error-box" role="alert">
+        <p>Kon het weer nu niet ophalen. Probeer het opnieuw.</p>
+        <button type="button" class="retry-btn" data-action="refresh">Opnieuw proberen</button>
+      </section>
+    `;
+  }
+
+  function renderVerdictCard(verdict) {
+    const scoreHtml =
+      verdict.score !== null
+        ? `<div class="hero-score score-${verdict.scoreLevel}" aria-label="Vuurwerk Score ${formatScore(verdict.score)} van 10">` +
+          `<span class="hero-score-num">${escapeHtml(formatScore(verdict.score))}</span>` +
+          `<span class="hero-score-max">/ 10</span>` +
+          `</div>`
+        : '';
+
+    return `
+      <section class="verdict-card verdict-${verdict.theme}" aria-label="Weeroverzicht">
+        <div class="verdict-top-row">
+          <div class="verdict-left">
+            <span class="verdict-badge">${escapeHtml(verdict.badge)}</span>
+            <h2 class="verdict-title">${escapeHtml(verdict.title)}</h2>
+          </div>
+          ${scoreHtml}
+        </div>
+        <p class="verdict-line">${escapeHtml(verdict.reasonLine)}</p>
+        <div class="verdict-meta-row">
+          <span class="best-time-pill">${escapeHtml(verdict.bestChoice.label)}: ${escapeHtml(verdict.bestChoice.range)}</span>
+          ${verdict.consensusText ? `<span class="consensus-pill">${escapeHtml(verdict.consensusText)}</span>` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderMapAndGraphCard() {
+    const activeModels =
+      state.report && Number.isFinite(state.report.activeModels)
+        ? state.report.activeModels
+        : getTotalModelsCount();
+    const labelCount = activeModels > 0 ? activeModels : getTotalModelsCount();
+
+    return `
+      <section class="graph-card radar-combo-card" aria-label="Regenkaart en grafiek">
+        <div id="weather-map-mount" class="wmap-container"></div>
+        <div class="graph-divider"></div>
+        <div class="graph-header">
+          <h2 class="graph-title">Regen (${labelCount} bronnen)</h2>
+          <div class="graph-readout" data-graph-readout aria-live="polite">Tik of sleep op de grafiek</div>
+        </div>
+        <div id="buienradar-chart-mount"></div>
+      </section>
+    `;
+  }
+
+  function renderHoursCard(nowMs) {
+    const slots = Array.isArray(state.report && state.report.slots) ? state.report.slots : [];
+    const rows = slots
+      .map((slot, index) => {
+        const timeStr = slotStartHour(slot, index);
+        const isMidnight = Boolean(slot && slot.isMidnight);
+        const isPast = Boolean(slot && Number.isFinite(slot.endUtcMs) && slot.endUtcMs <= nowMs);
+        const isExpanded = state.expandedHour === index;
+        const status = classifyHour(slot ? slot.mm : null);
+        const mmText = slot && slot.mm !== null && Number.isFinite(slot.mm) ? `${formatMm(slot.mm)} mm` : '\u2014';
+        const probText = formatProb(slot ? slot.prob : null);
+
+        const fw = slot && slot.fireworks ? slot.fireworks : null;
+        const scoreBadge = fw
+          ? `<span class="hour-score score-${fw.level}">${escapeHtml(formatScore(fw.score))}</span>`
+          : '<span class="hour-score score-fair">\u2014</span>';
+
+        let detailHtml = '';
+        if (isExpanded && slot) {
+          const bits = [];
+          if (slot.reportingCount > 0) bits.push(`${slot.dryCount}/${slot.reportingCount} droog`);
+          if (Number.isFinite(slot.gustKmh)) bits.push(`windstoten ${slot.gustKmh} km/u`);
+          const visStr = formatVis(slot.visibilityM);
+          if (visStr) bits.push(visStr);
+          if (bits.length > 0) {
+            detailHtml = `<div class="hour-detail">${escapeHtml(bits.join(' \u00b7 '))}</div>`;
+          }
+        }
+
+        const rowClasses = ['hour-row', 'is-expandable', isMidnight ? 'is-midnight' : '', isPast ? 'is-past' : '']
+          .filter(Boolean)
+          .join(' ');
+
+        return `
+          <div class="hour-item">
+            <button
+              type="button"
+              class="${rowClasses}"
+              data-action="toggle-hour"
+              data-hour-index="${index}"
+              aria-expanded="${isExpanded ? 'true' : 'false'}"
+            >
+              <span class="hour-time">${escapeHtml(timeStr)}${isMidnight ? ' 🎆' : ''}</span>
+              <span class="hour-status">
+                <span class="${status.dot}" aria-hidden="true"></span>
+                <span>${escapeHtml(status.word)}</span>
+              </span>
+              ${scoreBadge}
+              <span class="hour-mm">${escapeHtml(mmText)}</span>
+              <span class="hour-prob">${escapeHtml(probText)}</span>
+            </button>
+            ${detailHtml}
+          </div>
+        `;
+      })
+      .join('');
+
+    return `<section class="hours-card" aria-label="Per uur">${rows}</section>`;
+  }
+
+  function renderDetailsDrawer() {
+    const slots = Array.isArray(state.report && state.report.slots) ? state.report.slots : [];
+    const totalModels = getTotalModelsCount();
+    const models = (globalThis.WeatherEngine && globalThis.WeatherEngine.CONFIG ? globalThis.WeatherEngine.CONFIG.models : [])
+      .slice()
+      .sort((a, b) => b.weight - a.weight);
+
+    const headerCells = slots
+      .map((slot, idx) => `<th>${slot && slot.isMidnight ? '🎆' : ''}${escapeHtml(slotStartHour(slot, idx).slice(0, 2))}u</th>`)
+      .join('');
+
+    const bodyRows = models
+      .map((model) => {
+        const cells = slots
+          .map((slot) => {
+            const found = slot && Array.isArray(slot.byModel) ? slot.byModel.find((m) => m.id === model.id) : null;
+            const mm = found && Number.isFinite(found.mm) ? found.mm : null;
+            return `<td class="${cellClass(mm)}">${mm !== null ? escapeHtml(formatMm(mm)) : '\u2014'}</td>`;
+          })
+          .join('');
+        return `<tr><th>${escapeHtml(model.name)}</th>${cells}</tr>`;
+      })
+      .join('');
+
+    return `
+      <details class="details-drawer">
+        <summary class="details-summary">Bekijk alle ${totalModels} weerbronnen</summary>
+        <div class="details-content">
+          <div class="mini-matrix">
+            <table class="mini-table">
+              <thead><tr><th>Bron (mm/u)</th>${headerCells}</tr></thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    `;
+  }
+
+  function renderFooter() {
+    const links = RADAR_LINKS.map(
+      (link) => `<a class="radar-link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`
+    ).join('');
+    return `<nav class="radar-bar" aria-label="Buienradar links">${links}</nav>`;
+  }
+
+  function destroyInteractiveInstances() {
+    if (state.chartInstance && typeof state.chartInstance.destroy === 'function') {
+      try { state.chartInstance.destroy(); } catch {}
+    }
+    state.chartInstance = null;
+    if (state.mapInstance && typeof state.mapInstance.destroy === 'function') {
+      try { state.mapInstance.destroy(); } catch {}
+    }
+    state.mapInstance = null;
+  }
+
+  function getQuarterMeta(quarterIdx) {
+    const idx = Math.max(0, Math.min(48, Math.round(quarterIdx)));
+    const qt =
+      state.report && Array.isArray(state.report.quarterTimeline)
+        ? state.report.quarterTimeline[idx]
+        : null;
+
+    if (qt) {
+      return {
+        index: qt.index,
+        timeLabel: qt.timeLabel,
+        isMidnight: qt.isMidnight,
+        utcMs: qt.utcMs,
+        precipMmH: qt.precipMmH,
+        rainWord: classifyHour(qt.precipMmH).word,
+        scoreText: formatScore(qt.score),
+        cloudCover: Number.isFinite(qt.cloudCoverPct) ? qt.cloudCoverPct : null,
+        windDirDeg: Number.isFinite(qt.windDirDeg) ? qt.windDirDeg : null,
+        windCompass: typeof qt.windCompass === 'string' ? qt.windCompass : null,
+      };
+    }
+
+    const totalMin = idx * 15;
+    const hh = String((14 + Math.floor(totalMin / 60)) % 24).padStart(2, '0');
+    const mmStr = String(totalMin % 60).padStart(2, '0');
+    const baseUtc =
+      state.report && state.report.slots && state.report.slots[0]
+        ? state.report.slots[0].startUtcMs
+        : Date.parse('2026-12-31T13:00:00Z');
+    return {
+      index: idx,
+      timeLabel: `${hh}:${mmStr}`,
+      isMidnight: idx === 40,
+      utcMs: baseUtc + idx * 15 * 60 * 1000,
+      rainWord: 'Droog',
+      scoreText: '',
+      cloudCover: null,
+      windDirDeg: null,
+      windCompass: null,
+    };
+  }
+
+  function mountMapAndChart(nowHourOffset) {
+    if (!state.report || state.report.activeModels === 0 || !appRoot) return;
+
+    const defaultIdx =
+      nowHourOffset !== null && Number.isFinite(nowHourOffset) && nowHourOffset >= 0 && nowHourOffset <= 12
+        ? Math.max(0, Math.min(48, Math.round(nowHourOffset * 4)))
+        : 40;
+    const initialIdx =
+      Number.isInteger(state.selectedQuarterIdx) && state.selectedQuarterIdx >= 0 && state.selectedQuarterIdx <= 48
+        ? state.selectedQuarterIdx
+        : defaultIdx;
+
+    const mapEl = typeof appRoot.querySelector === 'function' ? appRoot.querySelector('#weather-map-mount') : null;
+    const chartEl = typeof appRoot.querySelector === 'function' ? appRoot.querySelector('#buienradar-chart-mount') : null;
+    const readoutEl = typeof appRoot.querySelector === 'function' ? appRoot.querySelector('[data-graph-readout]') : null;
+
+    if (mapEl && globalThis.WeatherMap && typeof globalThis.WeatherMap.render === 'function') {
+      state.mapInstance = globalThis.WeatherMap.render(
+        mapEl,
+        { spatialGrid: state.spatialGrid, rainviewer: state.rainviewer },
+        {
+          initialIndex: initialIdx,
+          getQuarterMeta,
+          onSelectIndex(idx) {
+            state.selectedQuarterIdx = idx;
+            if (state.chartInstance && typeof state.chartInstance.setIndex === 'function') {
+              state.chartInstance.setIndex(idx, true);
+            }
+          },
+        }
+      );
+    }
+
+    if (chartEl && globalThis.BuienradarChart && typeof globalThis.BuienradarChart.render === 'function') {
+      state.chartInstance = globalThis.BuienradarChart.render(chartEl, state.report, {
+        readoutEl,
+        nowHourOffset,
+        onSelectIndex(idx) {
+          state.selectedQuarterIdx = idx;
+          if (state.mapInstance && typeof state.mapInstance.setIndex === 'function') {
+            state.mapInstance.setPlaying(false);
+            state.mapInstance.setIndex(idx);
+          }
+        },
+      });
+      if (initialIdx !== defaultIdx && typeof state.chartInstance.setIndex === 'function') {
+        state.chartInstance.setIndex(initialIdx, true);
+      }
+    }
+  }
+
+  function render() {
+    if (!appRoot) return;
+    const detailsWasOpen =
+      typeof appRoot.querySelector === 'function'
+        ? Boolean(appRoot.querySelector('.details-drawer[open]'))
+        : false;
+    destroyInteractiveInstances();
+
+    let content = '';
+    let nowHourOffset = null;
+    let timeInfo = null;
+
+    if (state.loading && !state.rawData) {
+      delete document.body.dataset.verdict;
+      content = renderSkeleton();
+    } else if (!state.rawData || !state.report || state.report.activeModels === 0) {
+      delete document.body.dataset.verdict;
+      content = renderErrorState() + renderFooter();
+    } else {
+      timeInfo = getTimeInfo(state.report.slots);
+      nowHourOffset = timeInfo.nowHourOffset;
+      const verdict = buildVerdict(state.report, timeInfo);
+      document.body.dataset.verdict = verdict.theme;
+      content =
+        renderNotices(timeInfo.nowMs) +
+        renderVerdictCard(verdict) +
+        renderMapAndGraphCard() +
+        renderHoursCard(timeInfo.nowMs) +
+        renderDetailsDrawer() +
+        renderFooter();
+    }
+
+    appRoot.innerHTML = `<div class="app">${renderTopBar(timeInfo)}${content}</div>`;
+    if (detailsWasOpen && typeof appRoot.querySelector === 'function') {
+      const drawer = appRoot.querySelector('.details-drawer');
+      if (drawer) drawer.open = true;
+    }
+    mountMapAndChart(nowHourOffset);
+  }
+
+  function recomputeReport() {
+    if (!state.rawData || !globalThis.WeatherEngine) return;
+    const { CONFIG, computeConsensus } = globalThis.WeatherEngine;
+    state.report = computeConsensus(
+      state.rawData.modelSeries,
+      CONFIG.models,
+      CONFIG.slots,
+      'weighted',
+      state.series15m,
+      state.radarData,
+      state.safetySlots
+    );
+  }
+
+  function applyPayload(data, fromCache) {
+    state.rawData = data;
+    state.series15m = data && data.series15m ? data.series15m : null;
+    state.safetySlots = data && data.safetySlots ? data.safetySlots : null;
+    state.radarData = data && data.radarData ? data.radarData : null;
+    state.spatialGrid = data && data.spatialGrid ? data.spatialGrid : null;
+    state.rainviewer = data && data.rainviewer ? data.rainviewer : null;
+    state.fromCache = Boolean(fromCache);
+    recomputeReport();
+  }
+
+  function setRefreshBusyUi(busy) {
+    if (!appRoot || typeof appRoot.querySelector !== 'function') return;
+    const btn = appRoot.querySelector('.refresh-btn');
+    if (!btn) return;
+    btn.disabled = Boolean(busy);
+    if (btn.classList) {
+      if (busy) btn.classList.add('is-loading');
+      else btn.classList.remove('is-loading');
+    }
+  }
+
+  async function loadWeather(isManualRefresh) {
+    if (state.refreshing || (isManualRefresh && state.loading)) return;
+    if (isManualRefresh) state.refreshing = true;
+    else state.loading = true;
+    state.fatalError = false;
+    if (isManualRefresh && state.rawData) {
+      setRefreshBusyUi(true);
+    } else {
+      render();
+    }
+
+    try {
+      if (!globalThis.WeatherAPI || typeof globalThis.WeatherAPI.fetchAllSources !== 'function') {
+        throw new Error('WeatherAPI ontbreekt');
+      }
+      if (!globalThis.WeatherEngine || typeof globalThis.WeatherEngine.computeConsensus !== 'function') {
+        throw new Error('WeatherEngine ontbreekt');
+      }
+
+      const data = await globalThis.WeatherAPI.fetchAllSources();
+      const { CONFIG, computeConsensus } = globalThis.WeatherEngine;
+      const testReport = computeConsensus(
+        data.modelSeries,
+        CONFIG.models,
+        CONFIG.slots,
+        'weighted',
+        data.series15m,
+        data.radarData,
+        data.safetySlots
+      );
+
+      if (testReport.activeModels > 0) {
+        applyPayload(data, false);
+        saveCache(data);
+      } else {
+        throw new Error('Geen actieve weerbronnen');
+      }
+    } catch {
+      if (state.rawData && state.report && state.report.activeModels > 0) {
+        state.fromCache = true;
+      } else {
+        const cached = loadCache();
+        if (cached) applyPayload(cached, true);
+        else state.fatalError = true;
+      }
+    } finally {
+      state.loading = false;
+      state.refreshing = false;
+      render();
+    }
+  }
+
+  function handleAppClick(event) {
+    const target = event.target && typeof event.target.closest === 'function' ? event.target.closest('[data-action]') : null;
+    if (!target || !appRoot.contains(target)) return;
+
+    const action = target.dataset.action;
+    if (action === 'refresh') {
+      if (state.loading || state.refreshing) return;
+      loadWeather(Boolean(state.rawData));
+    } else if (action === 'toggle-hour') {
+      const idx = Number(target.dataset.hourIndex);
+      if (Number.isInteger(idx)) {
+        state.expandedHour = state.expandedHour === idx ? null : idx;
+        const hoursEl =
+          typeof appRoot.querySelector === 'function' ? appRoot.querySelector('.hours-card') : null;
+        if (hoursEl && typeof hoursEl.outerHTML === 'string') {
+          hoursEl.outerHTML = renderHoursCard(Date.now());
+        } else {
+          render();
+        }
+        // Sync map & graph directly to the tapped hour without rebuilding DOM/tiles
+        const qIdx = Math.max(0, Math.min(48, idx * 4));
+        state.selectedQuarterIdx = qIdx;
+        if (state.mapInstance && typeof state.mapInstance.setIndex === 'function') {
+          state.mapInstance.setPlaying(false);
+          state.mapInstance.setIndex(qIdx);
+        }
+        if (state.chartInstance && typeof state.chartInstance.setIndex === 'function') {
+          state.chartInstance.setIndex(qIdx, true);
+        }
+      }
+    }
+  }
+
+  function startTimers() {
+    if (timersStarted || typeof setInterval !== 'function') return;
+    timersStarted = true;
+
+    const subTimer = setInterval(() => {
+      if (!appRoot || typeof appRoot.querySelector !== 'function') return;
+      const subEl = appRoot.querySelector('[data-top-sub]');
+      if (subEl) subEl.textContent = formatHeaderSubtitle(Date.now());
+    }, 60 * 1000);
+    if (subTimer && typeof subTimer.unref === 'function') subTimer.unref();
+
+    const refreshTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (state.loading || state.refreshing) return;
+      loadWeather(true);
+    }, 10 * 60 * 1000);
+    if (refreshTimer && typeof refreshTimer.unref === 'function') refreshTimer.unref();
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (state.loading || state.refreshing) return;
+        const fetchedMs =
+          state.rawData && state.rawData.fetchedAt
+            ? new Date(state.rawData.fetchedAt).getTime()
+            : 0;
+        if (fetchedMs > 0 && Date.now() - fetchedMs >= 10 * 60 * 1000) {
+          loadWeather(true);
+        }
+      });
+    }
+  }
+
+  function boot() {
+    appRoot = document.getElementById('app');
+    if (!appRoot) return;
+    appRoot.addEventListener('click', handleAppClick);
+    startTimers();
+    loadWeather(false);
+  }
+
+  if (typeof globalThis !== 'undefined') {
+    globalThis.WeatherUI = { formatHeaderSubtitle, buildVerdict };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+})();
+  </script>
+</body>
+</html>
