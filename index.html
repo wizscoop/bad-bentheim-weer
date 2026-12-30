@@ -378,6 +378,51 @@ a {
   color: var(--text-soft);
 }
 
+.verdict-hint {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.verdict-hint.hint-dry {
+  color: var(--dry-text);
+}
+
+.verdict-hint.hint-dry .hint-dot {
+  background: var(--dry);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+
+.verdict-hint.hint-maybe {
+  color: var(--maybe-text);
+}
+
+.verdict-hint.hint-maybe .hint-dot {
+  background: var(--maybe);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+}
+
+.verdict-hint.hint-wet {
+  color: var(--wet-text);
+}
+
+.verdict-hint.hint-wet .hint-dot {
+  background: var(--wet);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+}
+
 .verdict-meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -1287,6 +1332,7 @@ const {
   computeFireworksScoreV5,
   evaluateSafetyAlert,
   getTimeAwareWindow,
+  buildActionHint,
   describeRainIntensity,
   computeConsensus,
 } = (() => {
@@ -2839,6 +2885,140 @@ const {
     };
   }
 
+  /**
+   * One-line "Nu gaan of even wachten?" decision hint from the 49 quarter-hour points
+   * plus live 5-min Buienradar points when overlapping the evening window.
+   */
+  function buildActionHint(quarterTimeline, radarData = null, nowMs = Date.now()) {
+    if (!Array.isArray(quarterTimeline) || quarterTimeline.length === 0) return null;
+
+    const firstPt = quarterTimeline[0];
+    const lastPt = quarterTimeline[quarterTimeline.length - 1];
+    const windowStartMs = firstPt && Number.isFinite(firstPt.utcMs) ? firstPt.utcMs : CONFIG.slots[0].startUtcMs;
+    const windowEndMs =
+      lastPt && Number.isFinite(lastPt.utcMs) ? lastPt.utcMs : CONFIG.slots[CONFIG.slots.length - 1].endUtcMs;
+    const validNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const inWindow = validNow >= windowStartMs && validNow <= windowEndMs;
+
+    const roundMin5 = (mins) => Math.max(5, Math.round(mins / 5) * 5);
+
+    if (!inWindow) {
+      const firstWetIdx = quarterTimeline.findIndex((p) => p && Number.isFinite(p.precipMmH) && p.precipMmH >= DRY_THRESHOLD_MM);
+      if (firstWetIdx === -1) {
+        return { tone: 'dry', text: 'Hele middag & avond droog' };
+      }
+
+      // Check for a contiguous dry tail through 02:00 (at least 4 quarters = 1 hour)
+      let tailStart = quarterTimeline.length;
+      for (let i = quarterTimeline.length - 1; i >= 0; i--) {
+        const p = quarterTimeline[i];
+        if (p && Number.isFinite(p.precipMmH) && p.precipMmH < DRY_THRESHOLD_MM) {
+          tailStart = i;
+        } else {
+          break;
+        }
+      }
+      if (tailStart <= quarterTimeline.length - 4 && tailStart > 0) {
+        return {
+          tone: 'dry',
+          text: `Droog vanaf ${quarterTimeline[tailStart].timeLabel} tot 02:00`,
+        };
+      }
+
+      if (firstWetIdx >= 4) {
+        return {
+          tone: 'maybe',
+          text: `Droog tot ${quarterTimeline[firstWetIdx].timeLabel} \u00b7 daarna buien`,
+        };
+      }
+
+      const firstDryIdx = quarterTimeline.findIndex((p) => p && Number.isFinite(p.precipMmH) && p.precipMmH < DRY_THRESHOLD_MM);
+      if (firstDryIdx !== -1) {
+        return {
+          tone: 'maybe',
+          text: `Droge pauze vanaf ${quarterTimeline[firstDryIdx].timeLabel}`,
+        };
+      }
+
+      let driest = quarterTimeline[0];
+      for (const p of quarterTimeline) {
+        if (p && Number.isFinite(p.precipMmH) && p.precipMmH < driest.precipMmH) driest = p;
+      }
+      return {
+        tone: 'wet',
+        text: `Blijft wisselvallig \u00b7 minste regen rond ${driest.timeLabel}`,
+      };
+    }
+
+    // Inside 14:00-02:00 window: merge live 5-min Buienradar (if overlapping) + remaining quarter timeline
+    const upcoming = [];
+    let radarMaxUtc = -Infinity;
+    if (radarData && radarData.inWindow && Array.isArray(radarData.points)) {
+      const livePts = radarData.points
+        .filter((p) => p && Number.isFinite(p.utcMs) && Number.isFinite(p.mmPerHour) && p.utcMs >= validNow - 5 * 60000)
+        .sort((a, b) => a.utcMs - b.utcMs);
+      for (const p of livePts) {
+        upcoming.push({ utcMs: p.utcMs, timeLabel: p.timeLabel, mm: p.mmPerHour });
+        if (p.utcMs > radarMaxUtc) radarMaxUtc = p.utcMs;
+      }
+    }
+
+    const qMinUtc = radarMaxUtc > -Infinity ? radarMaxUtc + 60000 : validNow - 10 * 60000;
+    for (const q of quarterTimeline) {
+      if (!q || !Number.isFinite(q.utcMs) || !Number.isFinite(q.precipMmH)) continue;
+      if (q.utcMs >= qMinUtc) {
+        upcoming.push({ utcMs: q.utcMs, timeLabel: q.timeLabel, mm: q.precipMmH });
+      }
+    }
+
+    if (upcoming.length === 0) return null;
+
+    const nowPt = upcoming[0];
+    const isNowDry = nowPt.mm < DRY_THRESHOLD_MM;
+
+    if (isNowDry) {
+      const nextWet = upcoming.find((p, idx) => idx > 0 && p.mm >= DRY_THRESHOLD_MM);
+      if (!nextWet) {
+        return { tone: 'dry', text: 'Nu droog \u00b7 blijft droog tot 02:00' };
+      }
+      const diffMin = (nextWet.utcMs - validNow) / 60000;
+      if (diffMin <= 45) {
+        return {
+          tone: 'maybe',
+          text: `Nu droog \u00b7 bui over ${roundMin5(diffMin)} min (${nextWet.timeLabel})`,
+        };
+      }
+      return {
+        tone: 'dry',
+        text: `Nu droog \u00b7 eerste bui pas rond ${nextWet.timeLabel}`,
+      };
+    }
+
+    const nextDry = upcoming.find((p, idx) => idx > 0 && p.mm < DRY_THRESHOLD_MM);
+    if (nextDry) {
+      const diffMin = (nextDry.utcMs - validNow) / 60000;
+      if (diffMin <= 60) {
+        return {
+          tone: 'maybe',
+          text: `Nu nat \u00b7 droog over ${roundMin5(diffMin)} min (${nextDry.timeLabel})`,
+        };
+      }
+      return {
+        tone: 'maybe',
+        text: `Nu nat \u00b7 droog vanaf ${nextDry.timeLabel}`,
+      };
+    }
+
+    let driest = upcoming[0];
+    for (const p of upcoming) {
+      if (p.mm < driest.mm) driest = p;
+    }
+    return {
+      tone: 'wet',
+      text: `Blijft nat \u00b7 minste regen rond ${driest.timeLabel}`,
+    };
+  }
+
   function computePercentile(values, p) {
     if (values.length === 0) return null;
     const sorted = values.slice().sort((a, b) => a - b);
@@ -3340,6 +3520,7 @@ const {
     computeFireworksScoreV5,
     evaluateSafetyAlert,
     getTimeAwareWindow,
+    buildActionHint,
     describeRainIntensity,
     computeConsensus,
   };
@@ -3368,6 +3549,7 @@ if (typeof globalThis !== 'undefined') {
     computeFireworksScoreV5,
     evaluateSafetyAlert,
     getTimeAwareWindow,
+    buildActionHint,
     describeRainIntensity,
     computeConsensus,
   };
@@ -5490,11 +5672,23 @@ if (typeof globalThis !== 'undefined') {
       reasonLine = `${timePrefix}${heroScoreObj.shortReason}`;
     }
 
+    let actionHint = null;
+    if (
+      globalThis.WeatherEngine &&
+      typeof globalThis.WeatherEngine.buildActionHint === 'function' &&
+      report &&
+      Array.isArray(report.quarterTimeline)
+    ) {
+      const nowMs = timeInfo && Number.isFinite(timeInfo.nowMs) ? timeInfo.nowMs : Date.now();
+      actionHint = globalThis.WeatherEngine.buildActionHint(report.quarterTimeline, report.radar, nowMs);
+    }
+
     return {
       theme,
       badge: heroScoreObj ? heroScoreObj.label : 'Weeroverzicht',
       title,
       reasonLine,
+      actionHint,
       score: heroScoreObj ? heroScoreObj.score : null,
       scoreLevel: heroScoreObj ? heroScoreObj.level : 'fair',
       bestChoice,
@@ -5634,6 +5828,11 @@ if (typeof globalThis !== 'undefined') {
           `</div>`
         : '';
 
+    const hintHtml =
+      verdict.actionHint && verdict.actionHint.text
+        ? `<p class="verdict-hint hint-${escapeHtml(verdict.actionHint.tone || 'dry')}"><span class="hint-dot" aria-hidden="true"></span><span>${escapeHtml(verdict.actionHint.text)}</span></p>`
+        : '';
+
     return `
       <section class="verdict-card verdict-${verdict.theme}" aria-label="Weeroverzicht">
         <div class="verdict-top-row">
@@ -5644,6 +5843,7 @@ if (typeof globalThis !== 'undefined') {
           ${scoreHtml}
         </div>
         <p class="verdict-line">${escapeHtml(verdict.reasonLine)}</p>
+        ${hintHtml}
         <div class="verdict-meta-row">
           <span class="best-time-pill">${escapeHtml(verdict.bestChoice.label)}: ${escapeHtml(verdict.bestChoice.range)}</span>
           ${verdict.consensusText ? `<span class="consensus-pill">${escapeHtml(verdict.consensusText)}</span>` : ''}
@@ -6088,16 +6288,51 @@ if (typeof globalThis !== 'undefined') {
     }
   }
 
+  function registerPwaIfHttps() {
+    try {
+      const proto =
+        typeof globalThis !== 'undefined' &&
+        globalThis.location &&
+        typeof globalThis.location.protocol === 'string'
+          ? globalThis.location.protocol
+          : '';
+      if (proto !== 'https:') return false;
+
+      if (
+        typeof document !== 'undefined' &&
+        document.head &&
+        typeof document.createElement === 'function' &&
+        typeof document.querySelector === 'function' &&
+        !document.querySelector('link[rel="manifest"]')
+      ) {
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = '/manifest.webmanifest';
+        document.head.appendChild(link);
+      }
+
+      const nav = typeof globalThis !== 'undefined' ? globalThis.navigator : null;
+      if (nav && nav.serviceWorker && typeof nav.serviceWorker.register === 'function') {
+        nav.serviceWorker.register('/sw.js').catch(() => {});
+        return true;
+      }
+    } catch {
+      // Never break app on restricted browsers
+    }
+    return false;
+  }
+
   function boot() {
     appRoot = document.getElementById('app');
     if (!appRoot) return;
     appRoot.addEventListener('click', handleAppClick);
+    registerPwaIfHttps();
     startTimers();
     loadWeather(false);
   }
 
   if (typeof globalThis !== 'undefined') {
-    globalThis.WeatherUI = { formatHeaderSubtitle, buildVerdict, pickHeaderTemp, renderNotices };
+    globalThis.WeatherUI = { formatHeaderSubtitle, buildVerdict, pickHeaderTemp, renderNotices, registerPwaIfHttps };
   }
 
   if (document.readyState === 'loading') {
